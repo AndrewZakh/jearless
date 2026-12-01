@@ -41,6 +41,17 @@ Fork pull requests receive a read-only token, so the exposure is
 same-repository only. The pattern must not move to `pull_request_target` —
 if a trigger change is ever proposed, this note is the tripwire.
 
+## The publish workflow
+
+The `publish` workflow (task tooling/79) uploads releases via PyPI's
+Trusted Publisher: `permissions: {}` at the top, only `id-token: write`
+inside the single job, triggered by `v*` tag pushes (collaborator-only by
+definition) and manual dispatch. Actions are pinned by commit SHA — the tag
+named in a comment beside each. There is no secret anywhere; the token
+cannot be exfiltrated because there is none. If the trigger ever widens
+beyond tags and dispatch, or the pin degrades to a moving tag, this note is
+the tripwire.
+
 ## What to expect
 
 This is a one-maintainer project without a fixed response window. Reports are
