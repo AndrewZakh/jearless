@@ -100,7 +100,7 @@ def build_parser() -> argparse.ArgumentParser:
         const="",
         default=None,
         metavar="PATH",
-        help="refresh the markdown dashboard (default ./sprint.md); bare sprint only prints",
+        help="the markdown dashboard — to stdout, or into the PATH you name (task tooling/76)",
     )
     p.add_argument(
         "--rag",

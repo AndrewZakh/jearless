@@ -134,7 +134,7 @@ def test_bare_sprint_stays_pure_print(board):
 
 
 def test_write_creates_dashboard_with_markers_and_stamp(board):
-    assert sprint_mod.run(board, write="") == 0  # empty string = the default path
+    assert sprint_mod.run(board, write="sprint.md") == 0  # the human names the path (tooling/76)
     text = (board / "sprint.md").read_text(encoding="utf-8")
     assert text.startswith("# Sprint")
     assert sprint_mod.CHUNK_BEGIN in text and sprint_mod.CHUNK_END in text
@@ -144,20 +144,30 @@ def test_write_creates_dashboard_with_markers_and_stamp(board):
 
 
 def test_write_replaces_chunk_preserving_human_text(board):
-    sprint_mod.run(board, write="")
+    sprint_mod.run(board, write="sprint.md")
     (board / "sprint.md").open("a", encoding="utf-8").write("\n## My notes\nhuman text\n")
     take_mod.take(board, "p", 2)  # the state changes: p/2 goes in_progress
-    assert sprint_mod.run(board, write="") == 0
+    assert sprint_mod.run(board, write="sprint.md") == 0
     text = (board / "sprint.md").read_text(encoding="utf-8")
     assert "human text" in text  # untouched
     assert "### in_progress (1)" in text and "`feature/p/2-second-task`" in text
 
 
 def test_write_noop_leaves_tree_clean(board):
-    sprint_mod.run(board, write="")
+    sprint_mod.run(board, write="sprint.md")
     before = (board / "sprint.md").read_bytes()
-    assert sprint_mod.run(board, write="") == 0
+    assert sprint_mod.run(board, write="sprint.md") == 0
     assert (board / "sprint.md").read_bytes() == before  # byte-identical
+
+
+def test_bare_write_prints_to_stdout_and_picks_no_path(board, capsys):
+    """Task tooling/76: a bare --write prints the dashboard — the tool
+    chooses no path in the tree the constitution keeps clean."""
+    assert sprint_mod.run(board, write="") == 0
+    out = capsys.readouterr().out
+    assert "### available (3)" in out and "- **p/1** — first task" in out
+    assert "_generated" in out
+    assert not (board / "sprint.md").exists()  # nothing landed in the tree
 
 
 def test_write_refuses_a_human_file(board):

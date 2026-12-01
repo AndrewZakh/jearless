@@ -17,6 +17,7 @@ tooling/18): red = blocked by an undone depends_on target, yellow = aging
 all derived, never stored, rows in the plan's own order (the sprint priority).
 """
 
+import sys
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -30,7 +31,8 @@ _SECTION_ORDER = (state.IN_PROGRESS, state.AVAILABLE, state.DONE, state.REJECTED
 _DATE = "%Y-%m-%dT%H:%M:%S"
 _UTC = {"TZ": "UTC"}
 
-DEFAULT_DASHBOARD = "sprint.md"
+# no default dashboard path: a bare --write prints, a path is the human's
+# choice (task tooling/76) — "sprint.md" lives in the docs as the example name
 CHUNK_BEGIN = "<!-- jear:sprint:begin -->"
 CHUNK_END = "<!-- jear:sprint:end -->"
 
@@ -66,7 +68,7 @@ def _markdown_block(view: state.SprintView, cwd: Path) -> str:
     lines = [
         (
             f"_generated {datetime.now().strftime('%Y-%m-%d %H:%M')} · git@{sha}"
-            " — refresh: `jear sprint --write`_"
+            " — refresh: `jear sprint --write <path>`_"
         ),
         "",
     ]
@@ -209,9 +211,15 @@ def run(cwd: Path, write: str | None = None, rag: str | None = None, remote: str
             for row in rows:
                 print(row)
         return 0
+    # a bare --write prints the dashboard — the tool picks no path in the
+    # tree (task tooling/76: the forge-only rule holds); a named path is the
+    # human's conscious choice, and the marker guard protects human files
+    if not write:
+        sys.stdout.write(_markdown_block(view, cwd) + "\n")
+        return 0
     # resolve against the cwd PARAM, not the process cwd: an absolute PATH
     # replaces the prefix (pathlib semantics), a relative one anchors at the repo
-    path = cwd / (write or DEFAULT_DASHBOARD)
+    path = cwd / write
     print(_write_dashboard(path, _markdown_block(view, cwd)))
     return 0
 

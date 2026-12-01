@@ -13,3 +13,5 @@ plan:
       planned: {start: 2026-12-02, end: 2026-12-02}
     - task: tooling/83
       planned: {start: 2026-12-02, end: 2026-12-02}
+    - task: tooling/76
+      planned: {start: 2026-12-01, end: 2026-12-01}
