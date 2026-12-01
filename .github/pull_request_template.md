@@ -1,6 +1,7 @@
 <!-- Thank you. The comments are guidance: replace them with your text, or delete what does not apply. -->
 
 <!-- The task this pull request belongs to, as PROJECT/NUMBER — for example tooling/42. -->
+<!-- Tip: `jear message PROJECT/ID` prints the task's summary and description — paste it here; light markdown renders. -->
 Task: 
 
 ## What this changes

@@ -4,6 +4,11 @@ How work is planned, measured and — deliberately — not measured. Every refus
 below is a feature: each one removes a place where two sources of truth could
 drift apart.
 
+**The stance.** jearless does not change the essence of how a project manages
+its tasks. It makes the project convenient for the different ways work meets
+tasks, drawn from the author's own experience. Real work remains the criterion
+of good planning — and planning remains necessary for the result.
+
 ## The planning manifest
 
 - **The plan is the only authored artifact about the future.** `plan/sprint_N.yml` is committed at sprint start; the file's git birth **is** the sprint start — nothing stores a date. Its membership is the commitment; the order of ids is the sprint priority. The gantt-of-the-plan is derived from this file, never hand-drawn: one authored plan, no drift between plan artifacts.
@@ -14,6 +19,30 @@ drift apart.
 - **Humans bring chaos — and chaos is data, not a violation.** An unplanned task is shown by the retro, counted by the report, absorbed by the registry. The plan may be amended by a human commit; discipline lies in visibility, not in prohibition. A "urgent, add the logo now" task is the most life-like task there is — the system's job is to record it honestly, not to gate it.
 - **The report answers facts, not reasons.** A displaced task shows as "not merged"; why it was displaced is the retrospective's human job. Git knows facts; people know reasons.
 - **Hours and money are honestly unanswered.** Commit dates are client clocks, and a system built on client clocks must not pretend to measure hours. Saying "no" here is the source of trust in every number the system does show. The precision (task tooling/56): **labor hours stay unanswered; duration is measured** — lead time and cycle time report wall-clock duration between git/forge events, with the client-clock disclaimer. Per-author rhythms may inform assignment (tooling/57 — don't drop an urgent task into a dead window); they are never workload evidence.
+
+## The estimation discipline (task tooling/80)
+
+A taken task may — and should — grow a richer description as the
+understanding deepens. When the work reveals a different size, correct the
+estimate, up or down, **while the task is in flight**: an estimate is a
+guess, and a guess known wrong is a lie carried to the merge. After the
+merge the points freeze (the frozen rule above stands). It may look like a
+collision with that rule — it is not, because in life it works exactly so:
+correcting a guess before the merge is honesty, rewriting it after the merge
+is the sin the rule forbids. Velocity counts what was frozen at the merge;
+rework cost stays derived.
+
+When the implementation differs in **kind**, not just in size — reject the
+task with the cause and open a new one, even when the estimate would survive
+unchanged. The pivot is part of the story: first arrival stays honest, and
+the rejected cause keeps the reason visible to the next reader.
+
+Descriptions may carry light markdown — paragraphs, lists, inline code,
+links. jearless is a carrier, not a renderer: markdown's home is the PR/MR
+body, where the full description rides the merge forever, and the forge
+renders it natively — `jear message project/id` prints the box to paste.
+The tool never parses or sanitizes markdown; a renderer built later must
+sanitize (the export lesson).
 
 ## The pilot criterion
 
@@ -30,7 +59,7 @@ how much routine the tool really lifts. (Review, 2026-11-19.)
 
 - **main moves only by merge commits** — `--no-ff`, no squash, no rebase-merge. Rebase inside your own unmerged branch is harmless and free. Merge commits carrying the branch name are the only carrier of "this task shipped".
 - **State is derived, never stored.** available = in the registry without a branch; in_progress = a branch on origin; done = a merge commit naming the task. Reopen is derived too: a live branch forked at-or-after the done-merge means rework is under way.
-- **One carrier per fact.** The branch prefix is the declared kind; `depends_on` is the only link field; story_points are the only estimate, never incremented.
+- **One carrier per fact.** The branch prefix is the declared kind; `depends_on` is the only link field; story_points are the only estimate — corrected in flight when the work says so (the estimation discipline), frozen at the merge.
 - **Nothing automatic writes to main.** Releases, archives, dashboards — human-run, the tool prints the hints.
 - **Artifacts live under `.jearless/`** (plans, reports, archives, the release checklist); files other things read by convention stay at the root (README, CHANGELOG, `.mailmap`, `.gitignore`, `.jearless.toml`). The root-registry fallback dies in 1.0.
 
@@ -98,7 +127,7 @@ Every loud row lands in the ledger with a cause when accepted — the same
 | A stale post-merge branch shadowed the fix branch forever (`setdefault` kept the first) | the join collects ALL live branches per key and picks the reopen candidate |
 | A global priority field had no reader and rotted | deferred with a trigger: the planning-scan pain |
 | The auto-hotfix inference baked a time-of-take judgment into an immutable name | kind is declared at take (`--type`); unplanned-ness is derived |
-| Story points incremented post-hoc double-count in velocity and rewrite the past | points are frozen estimates; rework cost is derived (cycle time + rework rate) |
+| Story points incremented post-hoc double-count in velocity and rewrite the past | points freeze at the merge; before it, the estimation discipline applies — a guess known wrong is corrected, not carried; rework cost is derived (cycle time + rework rate) |
 | An unread config key rots like an unread field | config sections are born with the feature that needs them |
 | In GitFlow mode a retake made before promotion went unnoticed — the reopen was measured against the trunk, where the merge did not exist yet (tooling/61) | the fork point is measured against every ref the merges are read from |
 | The registration ride's merge was invisible to the join — tooling/65 sat available for days while its work shipped, and the changelog skipped it (registry/<project>-<num> does not parse) | ride branches take the parseable registry/<project>/<num> form; the allocator protects the ids the ride branches claim (tooling/69) |
