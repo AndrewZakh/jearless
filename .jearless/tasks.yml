@@ -162,9 +162,11 @@ tasks:
     - id: 82
       summary: linters in pre-commit — yamllint and markdownlint, the configs home
       story_points: 1
+      description: "The owner's request (2026-12-01, the resting round): yamllint + markdownlint in pre-commit, the rule that started it — 80 characters per line.\nConfigs come from Macromer/devops (.linter + .precommit-hooks) — verify the exact path at execution; adjustments are discussed at the PR gate (\"можем обсудить\").\nDesign constraints to settle first: FROZEN artifacts must not gate (CHANGELOG.md, .jearless/reports/, snapshots are generated at release; lint them only where the config explicitly allows); the YAML \" #\" trap means auto-fix must be verified by parse-equality, not by diff; the repo md set includes the manifest — markdownlint rules that fight the house style (long lines in tables) get adjusted in the config, not in the prose.\nThen: align everything — auto-fix where safe, by hand where not — and pin the hooks (the SECURITY discipline)."
     - id: 83
       summary: jear writes wrapped YAML — the 80-column rule
       story_points: 1
+      description: "The second half of the owner's human-friendliness request: the writers make tasks.yml pretty themselves — no line escapes the screen, the yamllint 80-column rule.\nToday add.py sets ruamel width=100000 (\"never wrap a long summary\") — that reverses to 80. The design must prove plain-scalar folding is safe: long summaries fold across lines, and the \" #\" trap means ruamel must quote where folding would start a comment (it quotes when needed — pin it with tests: a long summary containing \"#\", \":\", trailing spaces). The same rule for every writer: add's apply_entry, reject, archive, the ledger touch. Round-trip proof: a file written by the old width re-parses to the same tasks after a rewrite by the new one; descriptions in block scalars keep their newlines."
   avh:
     - id: 1
       summary: "Branch class matches several remote branches — resolution warns and guesses; need deterministic multi-match handling or tightened regex (seen: class 'release' vs release-s2, release-s3)"
