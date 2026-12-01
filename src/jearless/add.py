@@ -100,6 +100,30 @@ def _guard(cwd: Path, cfg: config.Config, summary: str, remote: str, yes: bool) 
         raise JearlessError("declined — the registry is untouched")
 
 
+def _race_winner(cwd: Path, remote: str, project: str, num: int) -> str | None:
+    """The summary the race winner already landed on the ride branch — None
+    when the branch is gone, the id is free there, or the remote is silent
+    (task tooling/75). The loser reads WHO took the id before staging
+    anything: following the old "open the PR by hand" advice landed
+    duplicates that refuse every identity-reading command."""
+    name = f"registry/{project}/{num}"
+    try:
+        gitwrap.run(["fetch", "--quiet", remote], cwd)
+    except gitwrap.GitError:
+        return None  # offline: manual territory, nothing to compare against
+    for home in (f"{config.HOMEDIR}/{REGISTRY_NAME}", REGISTRY_NAME):
+        try:
+            text = gitwrap.out(["show", f"{remote}/{name}:{home}"], cwd)
+        except gitwrap.GitError:
+            text = None  # the registry lives in the other home on that branch
+            continue
+        for task in registry.from_text(text, name).all():
+            if task.id == num:
+                return task.summary
+        return None
+    return None
+
+
 def add(
     cwd: Path,
     project: str,
@@ -185,9 +209,17 @@ def add(
             apply_entry=apply_entry,
         )
         if not rode:
-            apply_entry(cwd)
-            gitwrap.run(["add", str(path)], cwd)
-            print("the registry edit is written and staged — open the pull request by hand")
+            winner = _race_winner(cwd, remote, project, next_id)
+            if winner is not None:
+                print(
+                    f"jear: the race for {project}/{next_id} was lost — the branch already"
+                    f" carries: \"{winner}\""
+                )
+                print("jear: nothing was written — re-run `jear add`; the next free id is yours")
+            else:
+                apply_entry(cwd)
+                gitwrap.run(["add", str(path)], cwd)
+                print("the registry edit is written and staged — open the pull request by hand")
     else:
         apply_entry(cwd)
         print(f"task {project}/{next_id} added — the registry is written; commit it when the repo exists")
