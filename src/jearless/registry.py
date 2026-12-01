@@ -240,6 +240,25 @@ def load_all(cwd: Path) -> Registry:
     return combined
 
 
+# task tooling/83: the writers fold at the screen edge — no line escapes 80
+# columns (the yamllint rule the resting round adopted). ruamel measures the
+# fold against the scalar; the entry's indent rides on top, so the emitter
+# width is 74 and the emitted line lands at exactly 80. Folding a scalar is
+# safe YAML: the newline folds back to a space on parse, and ruamel quotes
+# wherever folding would start a comment (the " #" trap).
+WRITER_WIDTH = 74
+
+
+def writer() -> YAML:
+    """The one emitter for registry mutations (task tooling/83): round-trip
+    (comments and quoting survive), the house indents, 80 columns."""
+    yaml = YAML(typ="rt")
+    yaml.preserve_quotes = True
+    yaml.indent(mapping=2, sequence=4, offset=2)
+    yaml.width = WRITER_WIDTH
+    return yaml
+
+
 def load_path(path: Path) -> Registry:
     if not path.exists():
         return Registry()  # empty state: no registry — not an error

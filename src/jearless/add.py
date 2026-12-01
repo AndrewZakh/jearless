@@ -9,8 +9,6 @@ task — hence the derived state next to each match.
 import sys
 from pathlib import Path
 
-from ruamel.yaml import YAML
-
 from jearless import config, duplicate, forge, gitwrap, registry, state
 from jearless.errors import JearlessError
 from jearless.registry import PROJECT_RE, REGISTRY_NAME
@@ -182,9 +180,7 @@ def add(
         """Append the entry to the registry file as it exists in the current
         worktree — the ride calls this on its own branch, so a burst appends
         to the branch's version, never clobbering the entries before it."""
-        yaml = YAML(typ="rt")  # round-trip: comments survive the append
-        yaml.indent(mapping=2, sequence=4, offset=2)
-        yaml.width = 100000  # never wrap a long summary
+        yaml = registry.writer()  # the house emitter: comments, 80 columns (task tooling/83)
         data = yaml.load(path) if path.exists() else None
         if data is None:
             data = yaml.load(_TEMPLATE)
