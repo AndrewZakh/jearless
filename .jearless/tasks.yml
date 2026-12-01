@@ -162,6 +162,9 @@ tasks:
     - id: 82
       summary: linters in pre-commit — yamllint and markdownlint, the configs home
       story_points: 1
+    - id: 83
+      summary: jear writes wrapped YAML — the 80-column rule
+      story_points: 1
   avh:
     - id: 1
       summary: "Branch class matches several remote branches — resolution warns and guesses; need deterministic multi-match handling or tightened regex (seen: class 'release' vs release-s2, release-s3)"
