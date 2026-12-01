@@ -150,3 +150,6 @@ tasks:
     - id: 79
       summary: trusted publishing — the release ships from CI, no local token
       story_points: 2
+    - id: 80
+      summary: the manifest's estimation discipline + descriptions to the PR bodies
+      story_points: 2
