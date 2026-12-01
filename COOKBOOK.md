@@ -71,7 +71,7 @@ yq -o=json .jearless/tasks.yml | jq '[.tasks[][] | select(.story_points >= 3) | 
 jmespath is the portable extraction language (ecosystem: AWS CLI, GitHub),
 and extraction works:
 
-```
+```text
 tasks.*[*].story_points      # every story point, flattened
 tasks.*[?depends_on]         # entries carrying depends_on
 ```

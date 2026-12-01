@@ -3,6 +3,25 @@ repos:
     rev: v1.1.0
     hooks:
       - id: auto-version
+  # the screen rule (task tooling/82): yamllint and markdownlint, the configs
+  # in .linter/ (the Macromer house style). Revs pinned by commit SHA — the
+  # SECURITY discipline; the tags are named beside each. markdownlint-cli2 is
+  # the node renderer of the same house rules — the ruby mdl cannot build a
+  # pre-commit env on macOS (the openssl/psych build fails), the cli2 hook is
+  # the project's own.
+  - repo: https://github.com/adrienverge/yamllint
+    rev: 79a6b2b1392eaf49cdd32ac4f14be1a809bbd8f7 # v1.37.1
+    hooks:
+      - id: yamllint
+        args: [--config-file, .linter/.yamllint.yml]
+  - repo: https://github.com/DavidAnson/markdownlint-cli2
+    rev: d4df4cec471ce155946474590d7b95920f623ccb # v0.24.2
+    hooks:
+      - id: markdownlint-cli2
+        # the generated slice is not docs: the changelog and the release
+        # reports are frozen artifacts written by the release step (the
+        # docs-review rule names them out of scope)
+        exclude: ^(CHANGELOG\.md|\.jearless/reports/.+)$
   # the loader itself is the validator (task tooling/41): a duplicate key
   # refuses the commit five seconds before the CI doctor would (tooling/49)
   - repo: local

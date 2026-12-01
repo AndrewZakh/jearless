@@ -1,5 +1,7 @@
 plan:
-  goal: the carry-over sprint — the logo, the two never-taken dig findings, and the storefront polish (tooling/39 amended in same-day, visible)
+  goal: the carry-over sprint — the logo, the two never-taken dig
+    findings, and the storefront polish (tooling/39 amended in same-day,
+    visible)
   tasks:
     - task: tooling/24
       planned: {start: 2026-11-19, end: 2026-11-20}

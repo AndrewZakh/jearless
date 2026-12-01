@@ -1,7 +1,7 @@
 # The eternal jearless task registry (README: frozen facts only, no live state).
-# Status is never stored: available = here without a branch; in_progress = a branch
-# on origin; done = a merge commit in main. Language is English — the GitHub norm;
-# transliteration is only a fallback inside `take`.
+# Status is never stored: available = here without a branch; in_progress =
+# a branch on origin; done = a merge commit in main. Language is English —
+# the GitHub norm; transliteration is only a fallback inside `take`.
 tasks:
   tooling:
     - id: 34
@@ -16,7 +16,9 @@ tasks:
         branches + origin branches + trunk merges filtered by
         `<project>/<id>-`. No state semantics — pure provenance view.
       story_points: 2
-      rejected: the work landed direct-to-main (scar f98484d, in the ledger) — shipped, scarred, closed; in_progress was the board's lie
+      rejected: the work landed direct-to-main (scar f98484d, in the
+        ledger) — shipped, scarred, closed; in_progress was the board's
+        lie
     - id: 45
       summary: xcf to Git LFS — version the GIMP logo source
       description: |
@@ -27,7 +29,9 @@ tasks:
         holds years for a ~1-2 MB file; clean adoption window while never
         committed), a separate asset repo, or local-only acceptance.
       story_points: 1
-      rejected: the hand-authored svg superseded the GIMP source — the xcf is a sketchpad (L1), the system stores results (L3); revisit only if a live GIMP pipeline ever returns
+      rejected: the hand-authored svg superseded the GIMP source — the xcf
+        is a sketchpad (L1), the system stores results (L3); revisit only
+        if a live GIMP pipeline ever returns
     - id: 67
       summary: 'sprint-{n}: see every unpromoted sprint branch'
       description: |
@@ -47,7 +51,8 @@ tasks:
         be confirmed once the design is.
       story_points: 5
     - id: 64
-      summary: 'trailer attribution — changelog and doctor attribute commits via Task: trailers'
+      summary: 'trailer attribution — changelog and doctor attribute commits
+        via Task: trailers'
       description: |
         The adopter bridge for squash-mandated orgs (the forge's squash
         button kills the branch name - the task key dies with it). If a
@@ -74,9 +79,13 @@ tasks:
         is release-scoped, weeks/months are calendar-scoped. Author filter
         applies; the labels sort lexicographically = chronologically.
       story_points: 1
-      rejected: the work shipped via the registration ride whose merge the taxonomy cannot parse (registry/tooling-65, merged as pull request 34) - the week and month cuts are in main since then; the unit closes, the naming fix is tooling/69
+      rejected: the work shipped via the registration ride whose merge the
+        taxonomy cannot parse (registry/tooling-65, merged as pull request
+        34) - the week and month cuts are in main since then; the unit
+        closes, the naming fix is tooling/69
     - id: 70
-      summary: validation hardening — the contract holds at the trust boundary
+      summary: validation hardening — the contract holds at the trust
+        boundary
       description: |
         The hostile review's live-reproduced gaps: id: true loads as a task
         (True is an int - the known trap, missed in one spot), story_points
@@ -130,44 +139,237 @@ tasks:
         narrow).
       story_points: 3
     - id: 74
-      summary: trailers in the state join — the board sees trailer-declared deliveries
+      summary: trailers in the state join — the board sees
+        trailer-declared deliveries
       story_points: 2
-      description: "The follow-up flagged by tooling/64's review: the state join derives done only from a merge commit naming the task (the README state table). A squash-mandated org's board shows the task available forever while the changelog already credits its trailer-declared delivery.\nScope: the join learns the trailer as a done signal — a trunk first-parent commit carrying Task: p/N; reopen measures live branches against those shas; the README state table and the board follow.\nOpen questions for the design: the GitFlow integration chain (is a trailer on the integration branch a done signal pre-promotion?), the interplay with rejected and archived tasks, and whether the reporter stack's cycle time counts trailer deliveries (scoped out of tooling/64)."
+      description: |-
+        The follow-up flagged by tooling/64's review: the state join derives
+        done only
+        from a merge commit naming the task (the README state table). A
+        squash-mandated org's board shows the task available forever while the
+        changelog already credits its trailer-declared delivery.
+        Scope: the join learns the trailer as a done signal — a trunk
+        first-parent
+        commit carrying Task: p/N; reopen measures live branches against those
+        shas;
+        the README state table and the board follow.
+        Open questions for the design: the GitFlow integration chain (is a
+        trailer on
+        the integration branch a done signal pre-promotion?), the interplay with
+        rejected and archived tasks, and whether the reporter stack's cycle time
+        counts trailer deliveries (scoped out of tooling/64).
     - id: 75
-      summary: the ride race loser gets honest directions — push-rejected vs push-failed
+      summary: the ride race loser gets honest directions — push-rejected
+        vs push-failed
       story_points: 1
     - id: 76
-      summary: sprint --write — the default writes into the tree the constitution keeps clean
+      summary: sprint --write — the default writes into the tree the
+        constitution keeps clean
       story_points: 1
     - id: 77
       summary: the join does not credit bookkeeping rides as delivery
       story_points: 2
-      description: "My live finding while processing the second hostile review: the registration ride's merge names the task (registry/<project>/<num>, the tooling/69 parseable form) — and the join reads it as done. tooling/74 sat in done on the board the day it was registered, the changelog listed its registration as a delivered entry, and the events stream fired a false task.merged:tooling/74.\nDesign first: this revisits tooling/69's attribution intent — what the ride merge SHOULD attribute (the registration event, not the delivery). The branch prefix is the declared kind: registry and ledger are bookkeeping kinds, never delivery. The fix: the delivery surfaces (state's done, the changelog entries, report's task merges, timeline bars, events' merged/returned) credit work kinds only; registration stays visible in jear log and the registry history."
+      description: |-
+        My live finding while processing the second hostile review: the
+        registration
+        ride's merge names the task (registry/<project>/<num>, the tooling/69
+        parseable form) — and the join reads it as done. tooling/74 sat in done
+        on the
+        board the day it was registered, the changelog listed its registration
+        as a
+        delivered entry, and the events stream fired a false
+        task.merged:tooling/74.
+        Design first: this revisits tooling/69's attribution intent — what the
+        ride
+        merge SHOULD attribute (the registration event, not the delivery). The
+        branch
+        prefix is the declared kind: registry and ledger are bookkeeping kinds,
+        never
+        delivery. The fix: the delivery surfaces (state's done, the changelog
+        entries,
+        report's task merges, timeline bars, events' merged/returned) credit
+        work
+        kinds only; registration stays visible in jear log and the registry
+        history.
     - id: 78
-      summary: the id allocator reads the ride branch's name where its content grew (the 69/63 blind spot)
+      summary: the id allocator reads the ride branch's name where its
+        content grew (the 69/63 blind spot)
       story_points: 1
-      description: "The blind spot found live during the same round's burst: tooling/69 renamed ride branches to the parseable form, which made them match the work-branch pattern in add._max_from_branches — the first if takes the number from the NAME, and the tooling/63 content-read (the elif reading the branch's registry file) became unreachable for exactly the burst case it was built for. The name freezes at the burst's first add; entries grow: a second add allocates the taken id again.\nReproduced live twice; the registry-union hook refused both commits — nothing reached main. The fix: a registry-type branch is read by CONTENT, not by name. The test pins a three-add burst (three ids, no duplicates) — the case the content-read was built for."
+      description: |-
+        The blind spot found live during the same round's burst: tooling/69
+        renamed
+        ride branches to the parseable form, which made them match the
+        work-branch
+        pattern in add._max_from_branches — the first if takes the number from
+        the
+        NAME, and the tooling/63 content-read (the elif reading the branch's
+        registry
+        file) became unreachable for exactly the burst case it was built for.
+        The name
+        freezes at the burst's first add; entries grow: a second add allocates
+        the
+        taken id again.
+        Reproduced live twice; the registry-union hook refused both commits —
+        nothing
+        reached main. The fix: a registry-type branch is read by CONTENT, not by
+        name.
+        The test pins a three-add burst (three ids, no duplicates) — the case
+        the
+        content-read was built for.
     - id: 79
-      summary: trusted publishing — the release ships from CI, no local token
+      summary: trusted publishing — the release ships from CI, no local
+        token
       story_points: 2
-      description: "The v1.13.3 publish made the token path visible: uv publish tries OIDC first (\"No OIDC token discovered\" locally), and the fallback is the API token from ~/.pypirc handled by hand — a secret touched on every release.\nThe goal: releases ship from CI. A publish.yml workflow (on release published / manual dispatch): uv build + uv publish under id-token: write, actions pinned by commit SHA (the SECURITY discipline; the sprint-comment precedent), an environment whose name matches the PyPI Trusted Publisher.\nThe owner's one-time click: configure the Trusted Publisher on PyPI (owner AndrewZakh, repo jearless, workflow publish.yml, environment name as chosen). After that the local token path retires; the manual fallback stays documented.\nDocs to touch: the release checklist (.jearless/release.md), the README release line, SECURITY.md pins the new workflow."
+      description: |-
+        The v1.13.3 publish made the token path visible: uv publish tries OIDC
+        first
+        ("No OIDC token discovered" locally), and the fallback is the API token
+        from
+        ~/.pypirc handled by hand — a secret touched on every release.
+        The goal: releases ship from CI. A publish.yml workflow (on release
+        published
+        / manual dispatch): uv build + uv publish under id-token: write, actions
+        pinned by commit SHA (the SECURITY discipline; the sprint-comment
+        precedent),
+        an environment whose name matches the PyPI Trusted Publisher.
+        The owner's one-time click: configure the Trusted Publisher on PyPI
+        (owner
+        AndrewZakh, repo jearless, workflow publish.yml, environment name as
+        chosen).
+        After that the local token path retires; the manual fallback stays
+        documented.
+        Docs to touch: the release checklist (.jearless/release.md), the README
+        release line, SECURITY.md pins the new workflow.
     - id: 80
-      summary: the manifest's estimation discipline + descriptions to the PR bodies
+      summary: the manifest's estimation discipline + descriptions to the
+        PR bodies
       story_points: 2
-      description: "Three parts, settled with the owner 2026-12-01:\n1. The manifest gains the estimation discipline: a taken task may — and should — grow a richer description; when the work reveals a different size, correct the estimate up or down WHILE THE TASK IS IN FLIGHT; after the merge the points freeze (the existing frozen-points rule stands — the text must acknowledge the apparent collision and resolve it: pre-merge correction is honesty, post-merge rewrite is the sin; in life it works exactly so). When the implementation differs in KIND, not size — reject with the cause and open a new task even when the estimate survives. Plus the framing note: jearless does not change the essence of a project's task management — it makes the project convenient for different workflows, from the author's own experience; real work stays the criterion of good planning, and planning stays necessary for the result.\n2. Light markdown: the tool never renders it and does not plan to. Its home is the PR/MR body — the beautiful full description attaches to the merge forever. THAT is this task's goal. The tool is a carrier; forges render.\n3. The code delta: the PR bodies (the delivery PR template hint and/or jear message output) carry the task's description as-is."
+      description: |-
+        Three parts, settled with the owner 2026-12-01:
+        1. The manifest gains the estimation discipline: a taken task may — and
+        should
+        — grow a richer description; when the work reveals a different size,
+        correct
+        the estimate up or down WHILE THE TASK IS IN FLIGHT; after the merge the
+        points freeze (the existing frozen-points rule stands — the text must
+        acknowledge the apparent collision and resolve it: pre-merge correction
+        is
+        honesty, post-merge rewrite is the sin; in life it works exactly so).
+        When the
+        implementation differs in KIND, not size — reject with the cause and
+        open a
+        new task even when the estimate survives. Plus the framing note:
+        jearless does
+        not change the essence of a project's task management — it makes the
+        project
+        convenient for different workflows, from the author's own experience;
+        real
+        work stays the criterion of good planning, and planning stays necessary
+        for
+        the result.
+        2. Light markdown: the tool never renders it and does not plan to. Its
+        home is
+        the PR/MR body — the beautiful full description attaches to the merge
+        forever.
+        THAT is this task's goal. The tool is a carrier; forges render.
+        3. The code delta: the PR bodies (the delivery PR template hint and/or
+        jear
+        message output) carry the task's description as-is.
     - id: 81
-      summary: the README landing — tagline, key features, real graphs, the CSV example
+      summary: the README landing — tagline, key features, real graphs,
+        the CSV example
       story_points: 2
-      description: "The README landing redesign, settled with the owner 2026-12-01:\n- The hedgehog moves LEFT, directly under the # Jearless heading (a bare image line - GitHub ignores centering without the p tag).\n- Below it, the tagline: \"Jearless is a fearless task tracking application, running on git without any other infrastructure. You can easily integrate it with your pipelines and make it report on its own.\" (the owner's text, spelling fixed; the agent may improve the wording - invited). The old \"Fearless. Jearless.\" tagline dies.\n- A Key features list: open/close tasks by branching and merging; tasks with descriptions, story-point estimates; sprints as a task set; Gantt/burndown/kanban like we do (link to the merged PR with the examples); MANDATORY: the events bullet - jear events feeds the organization's REAL tracker (Jira, Trello, ...) and minimizes the need to track tasks and update statuses by hand (the owner's emphasized intent); plus changelog/report-at-release and the CSV/JSON export. Not too much.\n- \"What it draws\": replace the two-bar fossil gantt with the real v1.13.3 snapshot (gantt + burndown) and the kanban from the live board. REJECTED is kanban-only (owner confirmed): no snapshot contains rejected bars - a rejected task has no attributed delivery merge (34 direct-push, 65 unparseable ride, 45 never taken).\n- A real CSV export into examples/export-example.csv, linked from the section and the feature bullet.\n- Scope guard: the landing and \"What it draws\" only; the state table and the charter bullets stay. Verify GitHub's mermaid rendering in the PR preview BEFORE merge (the kanban diagram type is young - fallback = a link to examples files)."
+      description: |-
+        The README landing redesign, settled with the owner 2026-12-01:
+        - The hedgehog moves LEFT, directly under the # Jearless heading (a bare
+        image
+        line - GitHub ignores centering without the p tag).
+        - Below it, the tagline: "Jearless is a fearless task tracking
+        application,
+        running on git without any other infrastructure. You can easily
+        integrate it
+        with your pipelines and make it report on its own." (the owner's text,
+        spelling fixed; the agent may improve the wording - invited). The old
+        "Fearless. Jearless." tagline dies.
+        - A Key features list: open/close tasks by branching and merging; tasks
+        with
+        descriptions, story-point estimates; sprints as a task set;
+        Gantt/burndown/kanban like we do (link to the merged PR with the
+        examples);
+        MANDATORY: the events bullet - jear events feeds the organization's REAL
+        tracker (Jira, Trello, ...) and minimizes the need to track tasks and
+        update
+        statuses by hand (the owner's emphasized intent); plus
+        changelog/report-at-release and the CSV/JSON export. Not too much.
+        - "What it draws": replace the two-bar fossil gantt with the real
+        v1.13.3
+        snapshot (gantt + burndown) and the kanban from the live board. REJECTED
+        is
+        kanban-only (owner confirmed): no snapshot contains rejected bars - a
+        rejected
+        task has no attributed delivery merge (34 direct-push, 65 unparseable
+        ride, 45
+        never taken).
+        - A real CSV export into examples/export-example.csv, linked from the
+        section
+        and the feature bullet.
+        - Scope guard: the landing and "What it draws" only; the state table and
+        the
+        charter bullets stay. Verify GitHub's mermaid rendering in the PR
+        preview
+        BEFORE merge (the kanban diagram type is young - fallback = a link to
+        examples
+        files).
     - id: 82
-      summary: linters in pre-commit — yamllint and markdownlint, the configs home
+      summary: linters in pre-commit — yamllint and markdownlint, the
+        configs home
       story_points: 1
-      description: "The owner's request (2026-12-01, the resting round): yamllint + markdownlint in pre-commit, the rule that started it — 80 characters per line.\nConfigs come from Macromer/devops (.linter + .precommit-hooks) — verify the exact path at execution; adjustments are discussed at the PR gate (\"можем обсудить\").\nDesign constraints to settle first: FROZEN artifacts must not gate (CHANGELOG.md, .jearless/reports/, snapshots are generated at release; lint them only where the config explicitly allows); the YAML \" #\" trap means auto-fix must be verified by parse-equality, not by diff; the repo md set includes the manifest — markdownlint rules that fight the house style (long lines in tables) get adjusted in the config, not in the prose.\nThen: align everything — auto-fix where safe, by hand where not — and pin the hooks (the SECURITY discipline)."
+      description: |-
+        The owner's request (2026-12-01, the resting round): yamllint +
+        markdownlint
+        in pre-commit, the rule that started it — 80 characters per line.
+        Configs come from Macromer/devops (.linter + .precommit-hooks) — verify
+        the
+        exact path at execution; adjustments are discussed at the PR gate
+        ("можем
+        обсудить").
+        Design constraints to settle first: FROZEN artifacts must not gate
+        (CHANGELOG.md, .jearless/reports/, snapshots are generated at release;
+        lint
+        them only where the config explicitly allows); the YAML " #" trap means
+        auto-fix must be verified by parse-equality, not by diff; the repo md
+        set
+        includes the manifest — markdownlint rules that fight the house style
+        (long
+        lines in tables) get adjusted in the config, not in the prose.
+        Then: align everything — auto-fix where safe, by hand where not — and
+        pin the
+        hooks (the SECURITY discipline).
     - id: 83
       summary: jear writes wrapped YAML — the 80-column rule
       story_points: 1
-      description: "The second half of the owner's human-friendliness request: the writers make tasks.yml pretty themselves — no line escapes the screen, the yamllint 80-column rule.\nToday add.py sets ruamel width=100000 (\"never wrap a long summary\") — that reverses to 80. The design must prove plain-scalar folding is safe: long summaries fold across lines, and the \" #\" trap means ruamel must quote where folding would start a comment (it quotes when needed — pin it with tests: a long summary containing \"#\", \":\", trailing spaces). The same rule for every writer: add's apply_entry, reject, archive, the ledger touch. Round-trip proof: a file written by the old width re-parses to the same tasks after a rewrite by the new one; descriptions in block scalars keep their newlines."
+      description: |-
+        The second half of the owner's human-friendliness request: the writers
+        make
+        tasks.yml pretty themselves — no line escapes the screen, the yamllint
+        80-column rule.
+        Today add.py sets ruamel width=100000 ("never wrap a long summary") —
+        that
+        reverses to 80. The design must prove plain-scalar folding is safe: long
+        summaries fold across lines, and the " #" trap means ruamel must quote
+        where
+        folding would start a comment (it quotes when needed — pin it with
+        tests: a
+        long summary containing "#", ":", trailing spaces). The same rule for
+        every
+        writer: add's apply_entry, reject, archive, the ledger touch. Round-trip
+        proof: a file written by the old width re-parses to the same tasks after
+        a
+        rewrite by the new one; descriptions in block scalars keep their
+        newlines.
   avh:
     - id: 1
-      summary: "Branch class matches several remote branches — resolution warns and guesses; need deterministic multi-match handling or tightened regex (seen: class 'release' vs release-s2, release-s3)"
+      summary: "Branch class matches several remote branches — resolution warns
+        and guesses; need deterministic multi-match handling or tightened regex
+        (seen: class 'release' vs release-s2, release-s3)"
       story_points: 2

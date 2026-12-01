@@ -1,6 +1,6 @@
 # Release checklist (printed at finalize — task tooling/51)
 
-0. The flow: `jear release` prepared release/<tag> (the artifacts branch) →
+0. The flow: `jear release` prepared `release/<tag>` (the artifacts branch) →
    its PR merged → `jear release --finalize <tag>` landed the tag on the
    merge commit.
 1. The tag is pushed — and CI publishes it: the `publish` workflow builds

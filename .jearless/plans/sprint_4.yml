@@ -1,5 +1,8 @@
 plan:
-  goal: light sprint — the command-surface dig (log, find, acknowledge, housekeeping, rejected) + the logo; cut POST-FACTUM on 2026-11-19 — the ceremony slipped, the tasks lived conversationally; the birth is honest
+  goal: light sprint — the command-surface dig (log, find, acknowledge,
+    housekeeping, rejected) + the logo; cut POST-FACTUM on 2026-11-19 —
+    the ceremony slipped, the tasks lived conversationally; the birth is
+    honest
   tasks:
     - task: tooling/34
     - task: tooling/35
