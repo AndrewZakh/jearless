@@ -1,0 +1,29 @@
+# The release publisher (task tooling/79): the tag ships itself — no local
+# token, no secret in the operator's shell. PyPI's Trusted Publisher checks
+# the OIDC token against THIS workflow file, the repository and the
+# environment name (pypi) — a mismatch refuses the upload loudly at PyPI.
+# The local fallback (`uv build && uv publish` with the API token) stays in
+# the release checklist for the day CI is not reachable.
+name: publish
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch: # re-runs right after finalize only: builds the HEAD, not the tag
+
+permissions: {}
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment: pypi
+    permissions:
+      id-token: write # the OIDC token PyPI's Trusted Publisher expects — no secret exists
+    steps:
+      # the SECURITY discipline: actions pinned by commit SHA, the tag named
+      # in the comment for the human
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+      - run: uv build
+      - run: uv publish # OIDC via the id-token above; uv detects CI automatically

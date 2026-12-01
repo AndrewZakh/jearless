@@ -88,7 +88,7 @@ The planning rules — why there is no priority field, why kind is declared whil
 
 ## Release checklist
 
-Human-run, in two phases: `jear release` prepares a `release/<tag>` branch and its pull request; after the merge, `jear release --finalize <tag>` lands the tag and prints the authored checklist (`.jearless/release.md`): build, publish (TestPyPI rehearsal on metadata change), verify via the JSON API.
+Human-run, in two phases: `jear release` prepares a `release/<tag>` branch and its pull request; after the merge, `jear release --finalize <tag>` lands the tag — and the `publish` workflow ships it from CI via PyPI's Trusted Publisher (no token anywhere; `uv build && uv publish` stays the manual fallback). The finalize prints the authored checklist (`.jearless/release.md`); verification goes through the JSON API.
 
 ## The fine print
 
