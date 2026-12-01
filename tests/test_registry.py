@@ -202,3 +202,48 @@ def test_cli_points_below_one_refused(origin_and_clone):
     gitwrap.run(["push", "-q", "-u", "origin", "main"], clone)
     with pytest.raises(JearlessError, match="--points must be >= 1"):
         add_mod.add(clone, "p", "a task", points=-5)
+
+
+# --- the 80-column writer (task tooling/83): no line escapes the screen ---
+
+
+def test_summaries_fold_at_80_and_parse_back(tmp_path):
+    """A long hostile summary — folding must keep every line on screen and
+    parse back to the exact string; the ' #' trap is quoted away by ruamel."""
+    summary = (
+        "the estimate grew when the checkout proved to need a full rework of the "
+        "payment gateway # plus a migration the DBA did not plan for: twice the points"
+    )
+    text = "tasks:\n  p:\n    - id: 1\n      summary: seed\n"
+    (tmp_path / "tasks.yml").write_text(text, encoding="utf-8")
+    yaml = registry.writer()
+    data = yaml.load(tmp_path / "tasks.yml")
+    data["tasks"]["p"].append({"id": 2, "summary": summary})
+    with (tmp_path / "tasks.yml").open("w", encoding="utf-8") as fh:
+        yaml.dump(data, fh)
+    long_lines = [l for l in (tmp_path / "tasks.yml").read_text(encoding="utf-8").splitlines() if len(l) > 80]
+    assert long_lines == [], f"lines escape the screen: {long_lines}"
+    back = registry.load_path(tmp_path / "tasks.yml")
+    assert back.tasks["p"][1].summary == summary  # folding folds back to spaces
+    assert back.tasks["p"][1].summary == registry.load_path(tmp_path / "tasks.yml").tasks["p"][1].summary
+
+
+def test_writer_round_trip_keeps_facts_and_quotes(tmp_path):
+    """Round-trip proof: a file written at the old width re-dumps through the
+    house emitter and every fact survives — summaries, quoting style, causes."""
+    text = (
+        "tasks:\n  p:\n    - id: 1\n      summary: 'quoted: because of the colon'\n"
+        "    - id: 2\n      summary: plain one\n"
+        "    - id: 3\n      summary: rejected one\n      rejected: superseded by p/2\n"
+    )
+    (tmp_path / "tasks.yml").write_text(text, encoding="utf-8")
+    yaml = registry.writer()
+    data = yaml.load(tmp_path / "tasks.yml")
+    with (tmp_path / "tasks.yml").open("w", encoding="utf-8") as fh:
+        yaml.dump(data, fh)
+    reg = registry.load_path(tmp_path / "tasks.yml")
+    assert reg.count() == 3
+    by_id = {t.id: t for t in reg.all()}
+    assert by_id[1].summary == "quoted: because of the colon"
+    assert by_id[3].rejected == "superseded by p/2"
+    assert "'quoted: because of the colon'" in (tmp_path / "tasks.yml").read_text(encoding="utf-8")

@@ -10,8 +10,6 @@ nothing automatic writes to main. An archive file is frozen: one tag, one file.
 
 from pathlib import Path
 
-from ruamel.yaml import YAML
-
 from jearless import config, forge, gitwrap, registry, timeline
 from jearless.errors import JearlessError
 
@@ -38,9 +36,7 @@ def run(cwd: Path, tag: str) -> int:
     registry.load_all(cwd)  # validates the union before any surgery
     done = {(b.project, b.num) for b in timeline.merge_bars(cwd, cfg, registry.load_all(cwd), tag)}
 
-    yaml = YAML(typ="rt")
-    yaml.indent(mapping=2, sequence=4, offset=2)
-    yaml.width = 100000
+    yaml = registry.writer()  # the house emitter: comments, 80 columns (task tooling/83)
 
     reg_path = registry.load(cwd).path
     if reg_path is None or not reg_path.exists():

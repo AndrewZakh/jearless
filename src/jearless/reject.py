@@ -11,8 +11,6 @@ automatic writes to main).
 
 from pathlib import Path
 
-from ruamel.yaml import YAML
-
 from jearless import config, forge, gitwrap, registry
 from jearless.errors import JearlessError
 
@@ -31,8 +29,7 @@ def run(cwd: Path, project: str, num: int, cause: str, remote: str = "origin") -
     if reg_path is None:
         raise JearlessError("the registry file is not resolved — nothing to edit")
 
-    yaml = YAML()
-    yaml.preserve_quotes = True
+    yaml = registry.writer()  # the house emitter: comments, 80 columns (task tooling/83)
     data = yaml.load(reg_path)
     entries = data["tasks"][project]
     entry = next(e for e in entries if e["id"] == num)
