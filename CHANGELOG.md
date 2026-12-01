@@ -1,4 +1,19 @@
 # Changelog
+## v1.14.8 (2026-12-01)
+### Added
+- tooling-81: the README landing — tagline, key features, real graphs, the CSV example
+### Fixed
+- tooling-75: the ride race loser gets honest directions — push-rejected vs push-failed
+- tooling-76: sprint --write — the default writes into the tree the constitution keeps clean
+- tooling-77: the join does not credit bookkeeping rides as delivery
+- tooling-78: the id allocator reads the ride branch's name where its content grew (the 69/63 blind spot)
+- tooling-83: jear writes wrapped YAML — the 80-column rule
+### Other
+- tooling-79: trusted publishing — the release ships from CI, no local token
+- tooling-80: the manifest's estimation discipline + descriptions to the PR bodies
+- tooling-82: linters in pre-commit — yamllint and markdownlint, the configs home
+# 5 off-taxonomy merge(s) skipped — the visible hole (README)
+
 ## v1.13.3 (2026-11-28)
 ### Added
 - tooling-64: trailer attribution — changelog and doctor attribute commits via Task: trailers
