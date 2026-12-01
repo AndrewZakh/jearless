@@ -1,0 +1,15 @@
+plan:
+  goal: the resting round — publish from CI, the landing, the linters, and the honest races before the project meets the field
+  tasks:
+    - task: tooling/75
+      planned: {start: 2026-12-01, end: 2026-12-01}
+    - task: tooling/79
+      planned: {start: 2026-12-01, end: 2026-12-01}
+    - task: tooling/80
+      planned: {start: 2026-12-01, end: 2026-12-02}
+    - task: tooling/81
+      planned: {start: 2026-12-01, end: 2026-12-02}
+    - task: tooling/82
+      planned: {start: 2026-12-02, end: 2026-12-02}
+    - task: tooling/83
+      planned: {start: 2026-12-02, end: 2026-12-02}
