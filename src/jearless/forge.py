@@ -162,7 +162,15 @@ def add_ride(
         gitwrap.run(["commit", "-q", "-m", title, "--", *rel], cwd)
         gitwrap.run(["push", "-q", "-u", remote, branch], cwd)
     except gitwrap.GitError as exc:
-        print(f"jear: the branch ride failed ({exc}) — the entry lives on {branch}; open the PR by hand")
+        if "[rejected]" in str(exc):
+            # the race arbitrates here (README): the winner pushed first — the
+            # loser's id is the winner's now, and the caller (add) names them
+            # (task tooling/75)
+            print(f"jear: the push was rejected — the race for {branch} was lost ({exc})")
+        else:
+            print(
+                f"jear: the ride failed before the remote answered ({exc}) — nothing was claimed"
+            )
         if origin_branch != branch:
             try:
                 gitwrap.run(["checkout", "-q", origin_branch], cwd)

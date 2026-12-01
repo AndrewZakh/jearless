@@ -10,6 +10,8 @@ second push is rejected, the stale duplicate is dropped, the registry keeps
 every delivered task and no id is reused.
 """
 
+from pathlib import Path
+
 import pytest
 
 import conftest as conftest_helpers
@@ -229,3 +231,60 @@ def _work_and_merge(alpha, branch):
     gitwrap.run(["merge", "--no-ff", "-q", "-m", f"Merge branch '{branch}'", branch], alpha)
     gitwrap.run(["push", "-q", "origin", "main"], alpha)
     gitwrap.run(["fetch", "-q", "origin"], alpha)
+
+
+def test_race_loser_gets_honest_directions(two_clones, monkeypatch, capsys):
+    """Task tooling/75: the loser knows the race was lost, WHO took the id,
+    and that nothing was written — no duplicate staged on the trunk."""
+    alpha, beta = two_clones
+    monkeypatch.setattr(forge_module, "add_ride", conftest_helpers.real_add_ride)
+    assert add_mod.add(alpha, "p", "task from alpha") == 2
+
+    real_run = gitwrap.run
+
+    def sneaky_alpha_push(args, cwd, env=None):
+        result = real_run(args, cwd, env)
+        # alpha lands another commit on the branch while beta is mid-ride —
+        # the timing race the push arbitrates, made deterministic
+        if args and args[0] == "commit" and Path(cwd) == Path(beta):
+            gitwrap.run(["checkout", "-q", "registry/p/2"], alpha)
+            body = (alpha / "tasks.yml").read_text(encoding="utf-8")
+            (alpha / "tasks.yml").write_text(
+                body + "    - id: 9\n      summary: alpha sneaks in\n", encoding="utf-8"
+            )
+            gitwrap.run(["add", "tasks.yml"], alpha)
+            real_run(["commit", "-q", "-m", "alpha sneaks in"], alpha)
+            real_run(["push", "-q", "origin", "registry/p/2"], alpha)
+            gitwrap.run(["checkout", "-q", "main"], alpha)
+        return result
+
+    monkeypatch.setattr(gitwrap, "run", sneaky_alpha_push)
+    # beta works from the same stale view and loses the race for the same id
+    assert add_mod.add(beta, "p", "task from beta") == 2
+    out = capsys.readouterr().out
+    assert "the race for p/2 was lost" in out
+    assert "the push was rejected" in out  # forge names the arbitration
+    assert "task from alpha" in out  # the winner's summary, named
+    assert "re-run" in out
+    assert gitwrap.out(["status", "--porcelain"], beta) == ""  # nothing staged on the trunk
+
+
+def test_push_failure_claims_nothing(two_clones, monkeypatch, capsys):
+    """A failed push (network, auth) is not a lost race: the message says
+    nothing was claimed, and the id-free edit stays staged — manual territory."""
+    alpha, _beta = two_clones
+    real_run = gitwrap.run
+
+    def no_push(args, cwd, env=None):
+        if args and args[0] == "push":
+            raise gitwrap.GitError("git push: ssh: Could not resolve hostname")
+        return real_run(args, cwd, env)
+
+    monkeypatch.setattr(forge_module, "add_ride", conftest_helpers.real_add_ride)
+    monkeypatch.setattr(gitwrap, "run", no_push)
+    assert add_mod.add(alpha, "p", "lonely task") == 2
+    out = capsys.readouterr().out
+    assert "the ride failed before the remote answered" in out
+    assert "nothing was claimed" in out
+    assert "written and staged" in out  # the id was free — staging is honest
+    assert "tasks.yml" in gitwrap.out(["status", "--porcelain"], alpha)
