@@ -147,3 +147,7 @@ tasks:
       summary: the id allocator reads the ride branch's name where its content grew (the 69/63 blind spot)
       story_points: 1
       description: "The blind spot found live during the same round's burst: tooling/69 renamed ride branches to the parseable form, which made them match the work-branch pattern in add._max_from_branches — the first if takes the number from the NAME, and the tooling/63 content-read (the elif reading the branch's registry file) became unreachable for exactly the burst case it was built for. The name freezes at the burst's first add; entries grow: a second add allocates the taken id again.\nReproduced live twice; the registry-union hook refused both commits — nothing reached main. The fix: a registry-type branch is read by CONTENT, not by name. The test pins a three-add burst (three ids, no duplicates) — the case the content-read was built for."
+  avh:
+    - id: 1
+      summary: "Branch class matches several remote branches — resolution warns and guesses; need deterministic multi-match handling or tightened regex (seen: class 'release' vs release-s2, release-s3)"
+      story_points: 2
