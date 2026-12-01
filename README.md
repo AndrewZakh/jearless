@@ -20,6 +20,8 @@ It runs on **PURE git** — no server, no database, no daemons — which makes i
   - changelogs;
   - retro planning reviews;
 - stream the lifecycle as events (`jear events`) — point your CI/CD at it and let the updates flow to the real tracker your organization already runs (Jira, Trello, you name it), a mailbox or a favourite messenger; manual status updates drop to zero, because the repository already knows what happened;
+- protect the truth and be honest with yourself: `jear doctor` walks main, screams at squash and fast-forward scars, and keeps accepted holes in a ledger — counted aloud;
+- choose how you promote your code — GitHub Flow (trunk-based) or GitFlow with an integration branch: name it once (`dev`, `release-1`, a `sprint-{n}` family) and the whole loop runs against it;
 - a changelog and a PM report at every release; the whole join exports to CSV/JSON.
 
 A git-native task tracker: the registry is a versioned YAML, the state is derived from branches and merge commits, the changelog, reports and charts are generated at release time. No tracker service, no database, no daemons — one dependency (ruamel.yaml), one Python package (pipx), your own repository as the single source of truth.
@@ -54,7 +56,7 @@ No statuses are ever stored. Three sources — the registry, the branches, the m
 
 ## What it draws (real output)
 
-The gantt of the previous sprint — start = the branch's first commit, end = the merge (the frozen v1.13.3 snapshot; the exact times live in git):
+The gantt of sprint 10 — start = the branch's first commit, end = the merge (the frozen v1.13.3 snapshot; the exact times live in git):
 
 ```mermaid
 gantt
