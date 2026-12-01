@@ -1,0 +1,19 @@
+---
+# The house yamllint (taken from Macromer/devops/.linter, task tooling/82):
+# the screen rule — 80 columns — as a warning, because history files and
+# generated prose have opinions too. The .linter/ configs themselves are the
+# imported house text — not an object of the rule.
+extends: default
+
+ignore:
+  - '.jearless/archive_*.yml' # frozen at release — the past is not reflowed
+  - '.linter/'
+  - '.yamllint.yml'
+  - '.markdownlint.yaml'
+
+rules:
+  comments-indentation: disable # don't bother me with this rule
+  document-start: disable # the house files start with the covenant comments
+  line-length:
+    max: 80
+    level: warning

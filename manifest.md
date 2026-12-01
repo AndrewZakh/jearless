@@ -103,7 +103,7 @@ diagnosed**. The rule behind the table: work that landed is attributed; work
 that lost its name is counted as the visible hole.
 
 | Landing type | jearless behavior |
-|---|---|
+| --- | --- |
 | `--no-ff` merge commit (single task branch) | first-class: the branch name is the task key — bars, changelog, cycle time |
 | Forge PR merge ("Merge pull request #N from …/branch") | first-class: the PR form parses to the same branch key |
 | Same-branch re-merge | an artifact: first-arrival wins; re-merges are counted as returns in the report |
@@ -120,7 +120,7 @@ Every loud row lands in the ledger with a cause when accepted — the same
 ## The decision history (cause → rule)
 
 | Cause | Rule |
-|---|---|
+| --- | --- |
 | Squash and rebase merges silently lose the branch name — the changelog line vanishes | main moves only by `--no-ff` merges |
 | A stored status drifts from reality the moment nobody updates it | zero stored statuses — the join derives all three |
 | The first-arrival rule kept colliding with same-second date comparisons | reopen compares SHAs (`is_ancestor`), never clocks |
@@ -130,7 +130,7 @@ Every loud row lands in the ledger with a cause when accepted — the same
 | Story points incremented post-hoc double-count in velocity and rewrite the past | points freeze at the merge; before it, the estimation discipline applies — a guess known wrong is corrected, not carried; rework cost is derived (cycle time + rework rate) |
 | An unread config key rots like an unread field | config sections are born with the feature that needs them |
 | In GitFlow mode a retake made before promotion went unnoticed — the reopen was measured against the trunk, where the merge did not exist yet (tooling/61) | the fork point is measured against every ref the merges are read from |
-| The registration ride's merge was invisible to the join — tooling/65 sat available for days while its work shipped, and the changelog skipped it (registry/<project>-<num> does not parse) | ride branches take the parseable registry/<project>/<num> form; the allocator protects the ids the ride branches claim (tooling/69) |
+| The registration ride's merge was invisible to the join — tooling/65 sat available for days while its work shipped, and the changelog skipped it (`registry/<project>-<num>` does not parse) | ride branches take the parseable `registry/<project>/<num>` form; the allocator protects the ids the ride branches claim (tooling/69) |
 | The merge subject is editable in the forge UI and forgeable by hand; a squashed delivery loses the branch name entirely — the adopters' squash-mandated orgs had no attribution at all | attribution reads the full body: a `Task: <project>/<id>` trailer in the message's last paragraph wins; the subject regexes stay the legacy fallback for real merges; a plain commit's subject is never trusted (tooling/64) |
 | With a branch per sprint, no SHA can tell a retake forked from the newest sprint from a pre-merge leftover forked from the trunk's past — the done merge rests on the unpromoted sibling, outside both fork bases | the {n} family is walked whole (done, changelog, fork target); reopen adds one sibling case — a branch carrying a sibling tip with unpromoted work reopens; carrying the trunk's own history stays conservatively stale (tooling/67) |
 | The Event Model's integration questions (idempotency, ordering, replay, partial failure) dissolved the moment the direction turned pull-based: a consumer re-runs a read-only command and dedupes by a stable id | `jear events` derives the stream from the existing machinery — id = type:key:sha, one NDJSON envelope per line with the schema version, no delivery, no writes back (tooling/73) |

@@ -37,7 +37,7 @@ The levels are not file types and not mandatory lifecycle stages. They are
 levels of maturity and practical completeness of an outcome.
 
 | Level | Meaning | Examples |
-|---------|-------|---------|
+| --------- | ------- | --------- |
 | L1 — Activity | Recorded activity | A dialogue, an observation, an idea, an experiment |
 | L2 — Knowledge | Knowledge gained | A study, a hypothesis, a specification |
 | L3 — Engineering | A solution built | Code, a model, a calculation, a design, a prototype |
@@ -86,7 +86,7 @@ jearless is not alone. The same shape — **facts → deterministic rules → a
 derived result** — runs through the family of tools around this repository:
 
 | Tool | Facts | Deterministic rules | Result |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | [jearless](README.md) | git history, refs, the registry | task lifecycle rules | task states and reports |
 | [auto-submodule](https://github.com/AndrewZakh/auto-submodule) | yaml config, git index, commits, remotes | consistency rules | diagnostics of drift |
 | [auto-version-hook](https://github.com/AndrewZakh/auto-version-hook) | branches, branch_flow, versions | versioning rules | the computed version |
@@ -103,7 +103,7 @@ Not every idea becomes work. A proposal is placed in one of three
 categories, and each has its own next step:
 
 | Category | Meaning | The step |
-|---|---|---|
+| --- | --- | --- |
 | Confirmed need | a real operational problem and a clear benefit | estimate and plan, if the cost is acceptable |
 | Potential improvement | the benefit is plausible, the scenario is not proven yet | verify in real use first |
 | Architectural hypothesis | promising, but the idea itself needs testing | formulate the problem, compare the benefit with the complexity |

@@ -2,7 +2,7 @@
 
 <!-- The task this pull request belongs to, as PROJECT/NUMBER — for example tooling/42. -->
 <!-- Tip: `jear message PROJECT/ID` prints the task's summary and description — paste it here; light markdown renders. -->
-Task: 
+Task:
 
 ## What this changes
 

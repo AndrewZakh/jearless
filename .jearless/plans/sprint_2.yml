@@ -1,5 +1,6 @@
 plan:
-  goal: close the retrospective debts — retro unification, race, identity, release checklist
+  goal: close the retrospective debts — retro unification, race, identity,
+    release checklist
   tasks:
     - task: tooling/20
       planned: {start: 2026-11-15, end: 2026-11-17}

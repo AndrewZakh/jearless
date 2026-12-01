@@ -8,7 +8,7 @@ It runs on **PURE git** — no server, no database, no daemons — which makes i
 
 *Why the name: by ear — a faint echo of Jira; by sight — fearless; spelled with an error — and we track errors for a living; a jearless sprint — a fast run without fat. The mascot: a hedgehog whose spines are a gear.*
 
-**Key features**
+## Key features
 
 - open and close tasks by opening branches and merging them — the push is the claim, the merge is the done;
 - define tasks with descriptions, estimate them in story points, and plan your sprints as a set of tasks;
@@ -22,7 +22,6 @@ It runs on **PURE git** — no server, no database, no daemons — which makes i
 - stream the lifecycle as events (`jear events`) — point your CI/CD at it and let the updates flow to the real tracker your organization already runs (Jira, Trello, you name it), a mailbox or a favourite messenger; manual status updates drop to zero, because the repository already knows what happened;
 - protect the truth and be honest with yourself: `jear doctor` walks main, screams at squash and fast-forward scars, and keeps accepted holes in a ledger — counted aloud;
 - choose how you promote your code — GitHub Flow (trunk-based) or GitFlow with an integration branch: name it once (`dev`, `release-1`, a `sprint-{n}` family) and the whole loop runs against it;
-- a changelog and a PM report at every release; the whole join exports to CSV/JSON.
 
 A git-native task tracker: the registry is a versioned YAML, the state is derived from branches and merge commits, the changelog, reports and charts are generated at release time. No tracker service, no database, no daemons — one dependency (ruamel.yaml), one Python package (pipx), your own repository as the single source of truth.
 
@@ -114,10 +113,11 @@ kanban
 ```
 
 The whole join exports too — [examples/export-example.csv](examples/export-example.csv) is the real `jear export --format csv` of this very repository: one row per task, its state, branch and every date.
+
 ## How it works
 
 | State | Derived from |
-|---|---|
+| --- | --- |
 | available | in `tasks.yml`, no branch on origin, no merge commit |
 | in_progress | a branch exists on origin |
 | done | a merge commit naming the task — or a commit declaring it with a `Task:` trailer on a delivery branch (the squash bridge reaches the board, tooling/74); a bookkeeping ride (`registry/…`) is registration, never delivery (tooling/77) |

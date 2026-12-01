@@ -1,5 +1,6 @@
 plan:
-  goal: the review round — archive identity, unique keys, the retro boundary, honest metrics, docs; the logo rides along
+  goal: the review round — archive identity, unique keys, the retro
+    boundary, honest metrics, docs; the logo rides along
   tasks:
     - task: tooling/40
       planned: {start: 2026-11-20, end: 2026-11-21}

@@ -1,5 +1,6 @@
 plan:
-  goal: the data boundary — the events stream, the attribution hardening, the multi-branch {n}, and the small fixes
+  goal: the data boundary — the events stream, the attribution hardening,
+    the multi-branch {n}, and the small fixes
   tasks:
     - task: tooling/70
       planned: {start: 2026-11-28, end: 2026-11-28}

@@ -25,7 +25,7 @@ Bare git is enough — for small teams."
 ## The CLI surface (all shipped unless noted)
 
 | Command | Mechanics |
-|---|---|
+| --- | --- |
 | `add <project> "summary" [--points N] [--depends ...] [--yes]` | append a task to the registry (comments survive); next id = max over registry ∧ archives ∧ branches; the duplicate guard warns on keyword overlap and asks `y/N` (non-TTY declines, `--yes` skips) |
 | `take <project> <id> [--type fix\|chore\|feature]` | registry → slug; check origin (ls-remote — the truth, not the cache); branch `<type>/<project>/<id>-<slug>` (default feature — the declared kind); push. The server arbitrates the race |
 | `retake <project> <id> --type fix` | reopen a done task: the fork is derived by SHA (an ancestor check against the done-merge), never by clocks — same-second traps are impossible |
@@ -42,7 +42,7 @@ Bare git is enough — for small teams."
 | `burndown [plan] [--trend]` | sprint burn-down (stepped ideal at planned ends vs first-arrival actual, window = plan birth → last planned end, extended honestly) and the cross-sprint velocity trend |
 | `archive <tag>` | move done-as-of-tag tasks into `archive_<tag>.yml` (the cut is by the release tag, done tasks only); identity is the union (load_all); human-run — the tool writes both files, the human commits; an archive file is frozen |
 | `report <tag>` | the release-time PM snapshot into `.jearless/reports/`: velocity, cycle time (median + p85, client-clock disclaimer), fix share, return rate, backlog growth, attribution, Points-in-time (lead time by size), review latency (forge server clocks), authorship (lines by author) |
-| `release [--tag TAG] [--finalize TAG]` | two phases, nothing writes main: PREPARE commits the artifacts (changelog, snapshot, report) on release/<tag> and opens the PR; FINALIZE lands the annotated tag on the merge commit after the PR merges (task tooling/51); ends with the publish reminder |
+| `release [--tag TAG] [--finalize TAG]` | two phases, nothing writes main: PREPARE commits the artifacts (changelog, snapshot, report) on `release/<tag>` and opens the PR; FINALIZE lands the annotated tag on the merge commit after the PR merges (task tooling/51); ends with the publish reminder |
 | `graph` | mermaid flowchart of the registry's `depends_on` links; refuses unknown targets and cycles, doctor reports them as findings |
 | `export [--format csv\|json] [--from/--to] [--output FILE]` | the whole join as flat rows — one per task, with state, branch and every date (created/taken/merged, forge server clocks); boundaries resolve to delivery moments and fill `in_period`, never drop rows (task tooling/68) |
 | `rhythm [author]` | when landed work happens: commits by local hour, weekday, ISO week and month, read from the offsets stored in the commits; per-author mode is opt-in assignment hints — never workload evidence |

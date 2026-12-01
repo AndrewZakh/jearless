@@ -1,5 +1,7 @@
 plan:
-  goal: the reporter and the semantic verification — Points-in-time, rhythm, forge-latency, authorship, prune+message, the GitFlow sentence, the merge/GitFlow edges, the family docs
+  goal: the reporter and the semantic verification — Points-in-time,
+    rhythm, forge-latency, authorship, prune+message, the GitFlow
+    sentence, the merge/GitFlow edges, the family docs
   tasks:
     - task: tooling/55
       planned: {start: 2026-11-21, end: 2026-11-21}
