@@ -1,14 +1,28 @@
 # jearless
 
-<p align="center">
-  <img src="assets/img/logo.svg" alt="jearless — the hedgehog whose spines are a gear" width="150">
-</p>
+<img src="assets/img/logo.svg" alt="jearless — the hedgehog whose spines are a gear" width="150">
 
-**Fearless. Jearless.** Task tracking and a changelog on bare git — for small teams.
+Jearless is a fearless task tracking application: it runs on git alone, integrates with your pipelines, and reports on its own.
 
 It runs on **PURE git** — no server, no database, no daemons — which makes it fit for CI runners, on-prem boxes and fully autonomous or embedded systems where no human operator exists.
 
 *Why the name: by ear — a faint echo of Jira; by sight — fearless; spelled with an error — and we track errors for a living; a jearless sprint — a fast run without fat. The mascot: a hedgehog whose spines are a gear.*
+
+**Key features**
+
+- open and close tasks by opening branches and merging them — the push is the claim, the merge is the done;
+- define tasks with descriptions, estimate them in story points, and plan your sprints as a set of tasks;
+- turn the history you already write into the artifacts you hate writing, immediately — [our real output below](#what-it-draws-real-output):
+  - gantt diagrams;
+  - burndown charts;
+  - kanban boards;
+  - JSON and CSV reports;
+  - changelogs;
+  - retro planning reviews;
+- stream the lifecycle as events (`jear events`) — point your CI/CD at it and let the updates flow to the real tracker your organization already runs (Jira, Trello, you name it), a mailbox or a favourite messenger; manual status updates drop to zero, because the repository already knows what happened;
+- protect the truth and be honest with yourself: `jear doctor` walks main, screams at squash and fast-forward scars, and keeps accepted holes in a ledger — counted aloud;
+- choose how you promote your code — GitHub Flow (trunk-based) or GitFlow with an integration branch: name it once (`dev`, `release-1`, a `sprint-{n}` family) and the whole loop runs against it;
+- a changelog and a PM report at every release; the whole join exports to CSV/JSON.
 
 A git-native task tracker: the registry is a versioned YAML, the state is derived from branches and merge commits, the changelog, reports and charts are generated at release time. No tracker service, no database, no daemons — one dependency (ruamel.yaml), one Python package (pipx), your own repository as the single source of truth.
 
@@ -42,20 +56,64 @@ No statuses are ever stored. Three sources — the registry, the branches, the m
 
 ## What it draws (real output)
 
-The actual timeline of a sprint — start = the branch's first commit, end = the merge:
+The gantt of sprint 10 — start = the branch's first commit, end = the merge (the frozen v1.13.3 snapshot; the exact times live in git):
 
 ```mermaid
 gantt
-    title jearless — live
+    title jearless — sprint 10, the real day
     dateFormat YYYY-MM-DDTHH:mm:ss
-    axisFormat %d.%m %H:%M
+    axisFormat %H:%M
+%% visibility floor: bars stretched to be visible — exact times live in git
     section tooling
-    take — claim a task with a single push :tooling_2, 2026-11-06T20:14:45, 2026-11-06T20:14:51
-    sprint — a join of three sources :tooling_3, 2026-11-06T20:18:06, 2026-11-06T20:18:12
+    validation hardening — the contract holds at the trust boundary :tooling_70_fix, 2026-11-28T11:10:43, 2026-11-29T02:51:33
+    polish pack — the hostile review's small findings :tooling_71_chore, 2026-11-28T11:16:00, 2026-11-29T02:56:50
+    CSV formula injection — neutralize in export :tooling_72_fix, 2026-11-28T11:20:10, 2026-11-29T03:01:00
+    trailer attribution — changelog and doctor attribute commits via Task  trailers :tooling_64, 2026-11-28T11:48:12, 2026-11-29T03:29:02
+    trailers in the state join — the board sees trailer-declared deliveries :tooling_74_registry, 2026-11-28T13:28:52, 2026-11-29T05:09:42
+    sprint-{n}  see every unpromoted sprint branch :tooling_67, 2026-11-28T13:35:51, 2026-11-29T05:16:41
+    events — the lifecycle as a versioned JSON stream :tooling_73, 2026-11-28T14:15:21, 2026-11-29T05:56:11
 ```
 
-The sprint board (mermaid kanban), the burn-down and the velocity trend (`xychart-beta`), the changelog and a PM report per release — all derived, all portable text.
+The burn-down of sprint 10 — planned 13 pt against the actual first arrivals (`xychart-beta`):
 
+```mermaid
+xychart-beta
+    title "sprint_10 burn-down (planned 13 pt)"
+    x-axis ["2026-11-28", "2026-11-29", "2026-11-30", "2026-12-01", "2026-12-02", "2026-12-03"]
+    y-axis "Points remaining" 0 --> 13
+    line [11, 10, 8, 5, 5, 0]
+    line [0, 0, 0, 0, 0, 0]
+```
+
+The board — every task the registry knows, the Rejected column included (`mermaid kanban`, labels quoted by [examples/quote_mermaid_labels.py](examples/quote_mermaid_labels.py)):
+
+```mermaid
+kanban
+    available[Available]
+        avh_1["avh/1 — Branch class matches several remote branches — resolution warns and guesses; need deterministic multi-match handling or tightened regex (seen  class 'release' vs release-s2  release-s3) (2 pt)"]
+        tooling_82["tooling/82 — linters in pre-commit — yamllint and markdownlint  the configs home (1 pt)"]
+    in_progress[In progress]
+        tooling_81["tooling/81 — the README landing — tagline  key features  real graphs  the CSV example (2 pt)"]
+    done[Done]
+        tooling_67["tooling/67 — sprint-{n}  see every unpromoted sprint branch (5 pt)"]
+        tooling_73["tooling/73 — events — the lifecycle as a versioned JSON stream (3 pt)"]
+        tooling_74["tooling/74 — trailers in the state join — the board sees trailer-declared deliveries (2 pt)"]
+        tooling_78["tooling/78 — the id allocator reads the ride branch's name where its content grew (the 69/63 blind spot) (1 pt)"]
+        tooling_77["tooling/77 — the join does not credit bookkeeping rides as delivery (2 pt)"]
+        tooling_75["tooling/75 — the ride race loser gets honest directions — push-rejected vs push-failed (1 pt)"]
+        tooling_79["tooling/79 — trusted publishing — the release ships from CI  no local token (2 pt)"]
+        tooling_76["tooling/76 — sprint --write — the default writes into the tree the constitution keeps clean (1 pt)"]
+        tooling_80["tooling/80 — the manifest's estimation discipline + descriptions to the PR bodies (2 pt)"]
+        tooling_83["tooling/83 — jear writes wrapped YAML — the 80-column rule (1 pt)"]
+    rejected[Rejected]
+        tooling_34["tooling/34 — log — the per-task journal across branches and merges (2 pt)"]
+        tooling_45["tooling/45 — xcf to Git LFS — version the GIMP logo source (1 pt)"]
+        tooling_65["tooling/65 — rhythm — the week and month cuts (1 pt)"]
+%% and 4 more done
+%% --all: ignoring plans
+```
+
+The whole join exports too — [examples/export-example.csv](examples/export-example.csv) is the real `jear export --format csv` of this very repository: one row per task, its state, branch and every date.
 ## How it works
 
 | State | Derived from |
