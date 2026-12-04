@@ -96,16 +96,46 @@ def test_duplicate_confirmed_with_y(tmp_path: Path, monkeypatch, capsys):
     monkeypatch.setattr(sys.stdin, "isatty", lambda: True)
     monkeypatch.setattr("builtins.input", lambda *_: "y")
     assert add_mod.add(tmp_path, "p", "add a task to the registry") == 2
-    assert "warning: similar tasks exist" in capsys.readouterr().out
+    captured = capsys.readouterr()
+    assert "warning: similar tasks exist" in captured.out
+    # task tooling/85: a confirmed add says so aloud, greppably
+    assert "confirmed" in captured.err
     assert registry.load(tmp_path).count() == 2
 
 
 def test_non_tty_declines_with_hint(tmp_path: Path, monkeypatch, capsys):
     (tmp_path / "tasks.yml").write_text(DUP_REGISTRY, encoding="utf-8")
     monkeypatch.setattr(sys.stdin, "isatty", lambda: False)
-    with pytest.raises(JearlessError, match="--yes"):
+    with pytest.raises(JearlessError, match=r"NOT ADDED.*--yes"):
         add_mod.add(tmp_path, "p", "add a task to the registry")
     assert "warning: similar tasks exist" in capsys.readouterr().out
+    assert registry.load(tmp_path).count() == 1
+
+
+def test_decline_names_the_outcome_for_scripts(tmp_path: Path, monkeypatch, capsys):
+    """task tooling/85: the declined add says NOT ADDED aloud — greppable
+    even where a pipe eats the exit code (the 2026-12-04 report; the exit-0
+    itself stayed unconfirmed)."""
+    (tmp_path / "tasks.yml").write_text(DUP_REGISTRY, encoding="utf-8")
+    monkeypatch.setattr(sys.stdin, "isatty", lambda: True)
+    monkeypatch.setattr("builtins.input", lambda *_: "")  # Enter = the safe default N
+    with pytest.raises(JearlessError, match="NOT ADDED"):
+        add_mod.add(tmp_path, "p", "add a task to the registry")
+    assert registry.load(tmp_path).count() == 1
+
+
+def test_eof_at_the_prompt_declines_cleanly(tmp_path: Path, monkeypatch, capsys):
+    """task tooling/85: Ctrl-D (or Ctrl-C) at the confirm prompt is a
+    decline, not a raw traceback."""
+    (tmp_path / "tasks.yml").write_text(DUP_REGISTRY, encoding="utf-8")
+    monkeypatch.setattr(sys.stdin, "isatty", lambda: True)
+
+    def eof(*_):
+        raise EOFError
+
+    monkeypatch.setattr("builtins.input", eof)
+    with pytest.raises(JearlessError, match="NOT ADDED"):
+        add_mod.add(tmp_path, "p", "add a task to the registry")
     assert registry.load(tmp_path).count() == 1
 
 

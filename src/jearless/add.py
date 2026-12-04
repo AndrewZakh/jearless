@@ -92,10 +92,19 @@ def _guard(cwd: Path, cfg: config.Config, summary: str, remote: str, yes: bool) 
         derived = states.get((m.task.project, m.task.id))
         tag = f" ({derived})" if derived else ""
         print(f"  {m.task.project}/{m.task.id}{tag}: {m.task.summary} — {round(m.score * 100)}%")
+    # task tooling/85: the outcome must survive the pipeline. NOT ADDED is
+    # greppable on stderr even where the exit code gets eaten (a `| tee`, a
+    # bare `||` — the 2026-12-04 report); a confirmed add says so aloud, and
+    # the "task <project>/<id> added" line stays its receipt.
     if not sys.stdin.isatty():
-        raise JearlessError("declined: no terminal to confirm — re-run with --yes to force")
-    if input("Are you sure to add? [y/N] ").strip().lower() not in ("y", "yes"):
-        raise JearlessError("declined — the registry is untouched")
+        raise JearlessError("NOT ADDED — declined: no terminal to confirm — re-run with --yes to force")
+    try:
+        answer = input("Are you sure to add? [y/N] ")
+    except (EOFError, KeyboardInterrupt):
+        raise JearlessError("NOT ADDED — declined at the prompt: the registry is untouched")
+    if answer.strip().lower() not in ("y", "yes"):
+        raise JearlessError("NOT ADDED — declined at the prompt: the registry is untouched")
+    print("jear: look-alikes confirmed — proceeding past the guard", file=sys.stderr)
 
 
 def _entry_in_file(path: Path, project: str, num: int) -> bool:
