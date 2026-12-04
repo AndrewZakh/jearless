@@ -1,4 +1,10 @@
 # Changelog
+## v1.14.11 (2026-12-04)
+### Fixed
+- tooling-84: add writes the registry entry twice when the ride commit fails — the checkout back to main carries the staged entry and the direct-path fallback appends it again; restore the registry on ride failure and make apply_entry idempotent
+- tooling-85: duplicate guard declines silently for scripts — one greppable outcome line on stderr (ADDED / NOT ADDED) and a clean decline on EOF or Ctrl-C at the confirm prompt
+- tooling-86: the house emitter leaves trailing spaces on folded lines — yamllint and the whitespace fixers refuse every registry ride commit (hit live on tooling/84 registration); trim the fold tail in one dump helper
+
 ## v1.14.8 (2026-12-01)
 ### Added
 - tooling-81: the README landing — tagline, key features, real graphs, the CSV example
