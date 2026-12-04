@@ -367,6 +367,23 @@ tasks:
         a
         rewrite by the new one; descriptions in block scalars keep their
         newlines.
+    - id: 84
+      summary: add writes the registry entry twice when the ride commit
+        fails — the checkout back to main carries the staged entry and the
+        direct-path fallback appends it again; restore the registry on
+        ride failure and make apply_entry idempotent
+      story_points: 3
+    - id: 85
+      summary: duplicate guard declines silently for scripts — one
+        greppable outcome line on stderr (ADDED / NOT ADDED) and a clean
+        decline on EOF or Ctrl-C at the confirm prompt
+      story_points: 2
+    - id: 86
+      summary: the house emitter leaves trailing spaces on folded lines —
+        yamllint and the whitespace fixers refuse every registry ride
+        commit (hit live on tooling/84 registration); trim the fold tail
+        in one dump helper
+      story_points: 2
   avh:
     - id: 1
       summary: "Branch class matches several remote branches — resolution warns
