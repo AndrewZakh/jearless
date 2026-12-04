@@ -288,3 +288,54 @@ def test_push_failure_claims_nothing(two_clones, monkeypatch, capsys):
     assert "nothing was claimed" in out
     assert "written and staged" in out  # the id was free — staging is honest
     assert "tasks.yml" in gitwrap.out(["status", "--porcelain"], alpha)
+
+
+def test_failed_commit_writes_no_twin(two_clones, monkeypatch, capsys):
+    """task tooling/84: a hook (or anything) failing the ride's COMMIT leaves
+    the entry uncommitted in the worktree — the checkout back to the trunk
+    used to CARRY it there and the direct-path fallback appended the twin
+    (three devops twins on 2026-12-03/04, then this repo's own registration
+    of tooling/84 itself). The ride undoes its write before leaving, and the
+    fallback lands the entry exactly once."""
+    alpha, _beta = two_clones
+    real_run = gitwrap.run
+
+    def failing_commit(args, cwd, env=None):
+        if args and args[0] == "commit":
+            raise GitError("git commit: hook refused (simulated)")
+        return real_run(args, cwd, env)
+
+    monkeypatch.setattr(forge_module, "add_ride", conftest_helpers.real_add_ride)
+    monkeypatch.setattr(gitwrap, "run", failing_commit)
+    assert add_mod.add(alpha, "p", "twin bait") == 2
+    out = capsys.readouterr().out
+    assert "the ride failed before the remote answered" in out
+    assert "written and staged" in out
+    text = (alpha / "tasks.yml").read_text(encoding="utf-8")
+    assert text.count("twin bait") == 1, "the entry was written twice"
+    assert "registry/p/2" not in gitwrap.out(["ls-remote", "--heads", "origin"], alpha)
+
+
+def test_twin_guard_when_even_the_undo_fails(two_clones, monkeypatch, capsys):
+    """task tooling/84's net: if the ride's undo fails too, the carried-over
+    entry still sits in the trunk's worktree — the fallback's apply_entry
+    must recognize it and skip instead of appending the twin."""
+    alpha, _beta = two_clones
+    real_run = gitwrap.run
+
+    def failing_commit_and_restore(args, cwd, env=None):
+        if args and args[0] == "commit":
+            raise GitError("git commit: hook refused (simulated)")
+        if args and args[0] == "checkout" and "--" in args:  # the ride's undo
+            raise GitError("git checkout: index locked (simulated)")
+        return real_run(args, cwd, env)
+
+    monkeypatch.setattr(forge_module, "add_ride", conftest_helpers.real_add_ride)
+    monkeypatch.setattr(gitwrap, "run", failing_commit_and_restore)
+    assert add_mod.add(alpha, "p", "twin bait") == 2
+    captured = capsys.readouterr()
+    assert "the ride failed before the remote answered" in captured.out
+    assert "already sits" in captured.err  # the net spoke
+    assert "written and staged" in captured.out
+    text = (alpha / "tasks.yml").read_text(encoding="utf-8")
+    assert text.count("twin bait") == 1, "the entry was written twice"

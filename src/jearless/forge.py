@@ -155,9 +155,9 @@ def add_ride(
         branch = prefix + str(num)
         fresh = True
         gitwrap.run(["checkout", "-q", "-b", branch, base], cwd)
+    rel = [os.path.relpath(os.path.join(str(cwd), str(item)), str(cwd)) for item in files]
     try:
         apply_entry(cwd)
-        rel = [os.path.relpath(os.path.join(str(cwd), str(item)), str(cwd)) for item in files]
         gitwrap.run(["add", *rel], cwd)
         gitwrap.run(["commit", "-q", "-m", title, "--", *rel], cwd)
         gitwrap.run(["push", "-q", "-u", remote, branch], cwd)
@@ -171,6 +171,17 @@ def add_ride(
             print(
                 f"jear: the ride failed before the remote answered ({exc}) — nothing was claimed"
             )
+        # tooling/84: apply_entry already wrote the entry (every failure here
+        # comes after it) — a checkout to the trunk CARRIES the uncommitted
+        # file, and the caller's direct-path fallback then appends the twin
+        # (three devops twins on 2026-12-03/04, then this repo's own
+        # registration). Undo the write before leaving; the caller owns the
+        # edit from here. Best effort: the caller's idempotent apply_entry is
+        # the net if even the undo fails.
+        try:
+            gitwrap.run(["checkout", "HEAD", "--", *rel], cwd)
+        except gitwrap.GitError:
+            pass
         if origin_branch != branch:
             try:
                 gitwrap.run(["checkout", "-q", origin_branch], cwd)

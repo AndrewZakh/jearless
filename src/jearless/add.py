@@ -98,6 +98,24 @@ def _guard(cwd: Path, cfg: config.Config, summary: str, remote: str, yes: bool) 
         raise JearlessError("declined — the registry is untouched")
 
 
+def _entry_in_file(path: Path, project: str, num: int) -> bool:
+    """True when the worktree registry already carries this entry (task
+    tooling/84): a failed ride leaves it behind, and even the ride's undo
+    can fail — the direct-path fallback must not append the twin. A file
+    that fails to parse stays False here; apply_entry raises the loud
+    error for it."""
+    if not path.exists():
+        return False
+    try:
+        data = registry.writer().load(path)
+    except Exception:  # noqa: BLE001 — any parse trouble: not our entry, say False
+        return False
+    if not isinstance(data, dict):
+        return False
+    entries = data.get("tasks", {}).get(project, [])
+    return any(isinstance(e, dict) and e.get("id") == num for e in entries)
+
+
 def _race_winner(cwd: Path, remote: str, project: str, num: int) -> str | None:
     """The summary the race winner already landed on the ride branch — None
     when the branch is gone, the id is free there, or the remote is silent
@@ -213,7 +231,18 @@ def add(
                 )
                 print("jear: nothing was written — re-run `jear add`; the next free id is yours")
             else:
-                apply_entry(cwd)
+                # tooling/84: the ride's own apply_entry already wrote the
+                # entry; when the ride died AND its undo failed too, the
+                # checkout back to the trunk carried the file here — a blind
+                # second append was the twin the next command refuses.
+                # One key, one record.
+                if _entry_in_file(path, project, next_id):
+                    print(
+                        f"jear: {project}/{next_id} already sits in {path} — the twin append is skipped",
+                        file=sys.stderr,
+                    )
+                else:
+                    apply_entry(cwd)
                 gitwrap.run(["add", str(path)], cwd)
                 print("the registry edit is written and staged — open the pull request by hand")
     else:
