@@ -59,11 +59,9 @@ def run(cwd: Path, tag: str) -> int:
         print(f"nothing done as of {tag} — the registry is untouched")
         return 0
 
-    yaml.dump(data, reg_path)
+    registry.dump_emitted(yaml, data, reg_path)
     home_path.parent.mkdir(parents=True, exist_ok=True)
-    with home_path.open("w", encoding="utf-8") as fh:
-        fh.write(_HEADER.format(tag=tag))
-        yaml.dump({"tasks": moved}, fh)
+    registry.dump_emitted(yaml, {"tasks": moved}, home_path, header=_HEADER.format(tag=tag))
 
     total = sum(len(entries) for entries in moved.values())
     print(f"archived {total} task(s) done as of {tag} -> {home_path.name}:")

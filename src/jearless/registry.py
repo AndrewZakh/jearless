@@ -1,5 +1,6 @@
 """The eternal task registry tasks.yml: frozen facts only, no live state (README)."""
 
+import io
 import re
 import sys
 from dataclasses import dataclass, field, replace
@@ -257,6 +258,21 @@ def writer() -> YAML:
     yaml.indent(mapping=2, sequence=4, offset=2)
     yaml.width = WRITER_WIDTH
     return yaml
+
+
+def dump_emitted(yaml: YAML, data: object, path: Path, header: str = "") -> None:
+    """Emit through the house writer and strip the fold's trailing spaces
+    (task tooling/86): ruamel breaks a folded scalar at a space and leaves
+    that space on the line — yamllint's trailing-spaces rule and the
+    whitespace fixers refuse the file, and every registry ride commit dies
+    before its push. YAML discards the trailing white space of a folded
+    line on parse, so the trim folds back to the same facts (the registry's
+    scalars never end in a space: add strips summaries). `header` precedes
+    the emitted text (the archive covenant comment)."""
+    stream = io.StringIO()
+    yaml.dump(data, stream)
+    text = header + "\n".join(ln.rstrip() for ln in stream.getvalue().splitlines()) + "\n"
+    path.write_text(text, encoding="utf-8")
 
 
 def load_path(path: Path) -> Registry:
