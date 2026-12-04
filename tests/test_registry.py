@@ -1,3 +1,4 @@
+import io
 from pathlib import Path
 
 import pytest
@@ -226,6 +227,42 @@ def test_summaries_fold_at_80_and_parse_back(tmp_path):
     back = registry.load_path(tmp_path / "tasks.yml")
     assert back.tasks["p"][1].summary == summary  # folding folds back to spaces
     assert back.tasks["p"][1].summary == registry.load_path(tmp_path / "tasks.yml").tasks["p"][1].summary
+
+
+def test_dump_emitted_leaves_no_trailing_spaces(tmp_path):
+    """task tooling/86: the plain-scalar fold breaks at a space and ruamel
+    leaves it on the line — yamllint's trailing-spaces rule refused every
+    ride commit (hit live on tooling/84's registration). The house dump
+    trims the tail; YAML discards a folded line's trailing space on parse,
+    so the facts fold back identical. (A quoted fold is already clean — the
+    colon summary rides along as the round-trip witness.)"""
+    plain = (
+        "add writes the registry entry twice when the ride commit fails and the "
+        "checkout back to main carries the staged entry so the fallback appends again"
+    )
+    quoted = "the estimate grew: a full rework of the payment gateway, twice the points"
+    text = "tasks:\n  p:\n    - id: 1\n      summary: seed\n"
+    (tmp_path / "tasks.yml").write_text(text, encoding="utf-8")
+    yaml = registry.writer()
+    data = yaml.load(tmp_path / "tasks.yml")
+    data["tasks"]["p"].append({"id": 2, "summary": plain})
+    data["tasks"]["p"].append({"id": 3, "summary": quoted})
+    # the raw emitter really is dirty on the plain fold (the fix watches the right thing)
+    raw = io.StringIO()
+    yaml.dump(data, raw)
+    assert any(l != l.rstrip() for l in raw.getvalue().splitlines()), (
+        "the plain fold came out clean — the fixture no longer reproduces tooling/86"
+    )
+    registry.dump_emitted(yaml, data, tmp_path / "tasks.yml")
+    dirty = [
+        l
+        for l in (tmp_path / "tasks.yml").read_text(encoding="utf-8").splitlines()
+        if l != l.rstrip()
+    ]
+    assert dirty == [], f"the fold's trailing spaces survived the dump: {dirty}"
+    back = registry.load_path(tmp_path / "tasks.yml")
+    assert back.tasks["p"][1].summary == plain
+    assert back.tasks["p"][2].summary == quoted
 
 
 def test_writer_round_trip_keeps_facts_and_quotes(tmp_path):

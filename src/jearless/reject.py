@@ -34,8 +34,7 @@ def run(cwd: Path, project: str, num: int, cause: str, remote: str = "origin") -
     entries = data["tasks"][project]
     entry = next(e for e in entries if e["id"] == num)
     entry["rejected"] = cause
-    with reg_path.open("w", encoding="utf-8") as fh:
-        yaml.dump(data, fh)
+    registry.dump_emitted(yaml, data, reg_path)
 
     gitwrap.run(["add", str(reg_path)], cwd)
     print(f"{project}/{num} rejected — cause: {cause}")

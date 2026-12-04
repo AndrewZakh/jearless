@@ -187,7 +187,7 @@ def add(
         if not isinstance(data, dict):
             raise JearlessError(f"{REGISTRY_NAME}: expected a mapping at the top level")
         data.setdefault("tasks", {}).setdefault(project, []).append(entry)
-        yaml.dump(data, path)
+        registry.dump_emitted(yaml, data, path)
 
     if gitwrap.is_repo(cwd):
         print(f"task {project}/{next_id} added")
