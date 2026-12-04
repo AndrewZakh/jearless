@@ -367,6 +367,12 @@ tasks:
         a
         rewrite by the new one; descriptions in block scalars keep their
         newlines.
+    - id: 84
+      summary: add writes the registry entry twice when the ride commit
+        fails — the checkout back to main carries the staged entry and the
+        direct-path fallback appends it again; restore the registry on
+        ride failure and make apply_entry idempotent
+      story_points: 3
   avh:
     - id: 1
       summary: "Branch class matches several remote branches — resolution warns
