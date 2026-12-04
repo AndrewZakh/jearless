@@ -373,6 +373,11 @@ tasks:
         direct-path fallback appends it again; restore the registry on
         ride failure and make apply_entry idempotent
       story_points: 3
+    - id: 85
+      summary: duplicate guard declines silently for scripts — one
+        greppable outcome line on stderr (ADDED / NOT ADDED) and a clean
+        decline on EOF or Ctrl-C at the confirm prompt
+      story_points: 2
   avh:
     - id: 1
       summary: "Branch class matches several remote branches — resolution warns
