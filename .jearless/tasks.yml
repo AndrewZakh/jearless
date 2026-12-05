@@ -384,6 +384,14 @@ tasks:
         commit (hit live on tooling/84 registration); trim the fold tail
         in one dump helper
       story_points: 2
+    - id: 87
+      summary: the task insertion contract in the manifest — the five
+        moments (id, ride, ride-merge, take, work-merge) and the seam
+        rules (add stands on the trunk, take reads the trunk's registry,
+        the ride is the transport and the human merges, the blind window)
+        collected from the scattered decision history; the section lives
+        at the manifest's top
+      story_points: 2
   avh:
     - id: 1
       summary: "Branch class matches several remote branches — resolution warns
