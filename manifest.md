@@ -9,6 +9,38 @@ its tasks. It makes the project convenient for the different ways work meets
 tasks, drawn from the author's own experience. Real work remains the criterion
 of good planning — and planning remains necessary for the result.
 
+## The life of a task — the insertion contract (task tooling/87)
+
+A task enters the system in five moments, in order; nothing backdates, and
+git carries every moment as a fact.
+
+1. **The id** — `jear add`, standing on a freshly pulled trunk. The allocator
+   reads the registry, the archives and the remote's branches (work branches
+   by name, registry branches by content); the printed id is the assignment.
+   The duplicate guard watches the door.
+2. **The ride** — the entry commits to `registry/<project>/<num>` and the
+   push is the claim: the name freezes the id, the content grows with a
+   burst (a burst of adds rides one open branch).
+3. **The merge of the ride PR** — the moment of truth: the fact lands on
+   the trunk and becomes visible to every local view. A bookkeeping
+   landing, never a delivery (tooling/77).
+4. **The take** — `jear take --type <kind>`; the pushed work branch is the
+   claim, and the state reads in_progress.
+5. **The work merge** — done. First arrival wins; a retake reopens.
+
+The rules that hold the seam:
+
+- **add stands on the trunk.** jear acts on the checked-out branch — an add
+  from a worktree is a footgun (this has bitten).
+- **take reads the trunk's registry.** A task is taken only after its fact
+  reached the trunk (moment 3): no eager take off a stale view.
+- **the ride is the transport, the human merges.** Nothing automatic writes
+  to main; the hand path ("written and staged — open the PR by hand") is
+  the sanctioned fallback of the same rule.
+- **the window between moments 2 and 3 is blind by design.** The task
+  exists as a branch and a PR, and no view shows a state for it yet —
+  nothing invents one, because nothing writes to main.
+
 ## The planning manifest
 
 - **The plan is the only authored artifact about the future.** `plan/sprint_N.yml` is committed at sprint start; the file's git birth **is** the sprint start — nothing stores a date. Its membership is the commitment; the order of ids is the sprint priority. The gantt-of-the-plan is derived from this file, never hand-drawn: one authored plan, no drift between plan artifacts.
@@ -140,6 +172,7 @@ Every loud row lands in the ledger with a cause when accepted — the same
 | The ride failure printed one text for a lost race and a network failure, and the loser who followed "open the PR by hand" staged a duplicate on the trunk | the push arbitrates aloud: rejected names the race and the winner, a taken id writes nothing — re-run add; a failed push claims nothing and stages honestly (tooling/75) |
 | The sprint dashboard's default dropped a live report into the tree the constitution keeps clean | a bare `--write` prints; a path is the human's conscious choice — the tool picks none (tooling/76) |
 | The registry writers emitted 100000-column lines — a long summary escaped every screen and editor | one house emitter: 80 columns on the emitted line, folding that parses back to the same facts, quoting wherever folding would start a comment (tooling/83) |
+| The add→take seam lived in nobody's head: take before the ride's merge refuses, an add off a stale trunk bred the 2026-12-04 twins | the insertion contract states the five moments and the seam rules at the manifest's top (tooling/87) |
 | PyPI drifted because publishing lived in someone's head | the release prints its checklist; the checklist is a file, not a habit |
 | Every release handled the API token by hand — a secret touched routinely | the tag ships itself: the publish workflow uploads via PyPI's Trusted Publisher (OIDC, no secret exists); the manual token path is the documented fallback (tooling/79) |
 | Auto-committed reports resurrect the post-merge writer — a committed live report lies between runs, and a CI commit-back breaks "nothing automatic writes main" | dashboards ride the forge (PR/MR comments), pages or job artifacts; the tree holds only the release-time frozen slice (tooling/14, reaffirmed 2026-11-20) |
