@@ -392,6 +392,10 @@ tasks:
         collected from the scattered decision history; the section lives
         at the manifest's top
       story_points: 2
+    - id: 88
+      summary: a worked ride is a delivery — planning-type tasks close on
+        their registry merge; log and branch search see registry rides
+      story_points: 3
   avh:
     - id: 1
       summary: "Branch class matches several remote branches — resolution warns
