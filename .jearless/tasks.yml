@@ -441,3 +441,10 @@ tasks:
         and guesses; need deterministic multi-match handling or tightened regex
         (seen: class 'release' vs release-s2, release-s3)"
       story_points: 2
+  planning:
+    - id: 1
+      summary: 'sprint 12 planning — the backlog into the commitment: MD lite
+        (tooling/89), MD export (tooling/91, after 89), the custom branch convention
+        (tooling/90), the deps validation (tooling/92); scrub the estimates,
+        order the plan'
+      story_points: 3
