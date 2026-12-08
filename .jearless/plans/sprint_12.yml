@@ -1,0 +1,18 @@
+plan:
+  goal: the md wave — task descriptions and the markdown export, the branch
+    convention, the delivery-canonical rides, and the sprint release
+  tasks:
+    - task: planning/1
+      planned: {start: 2026-12-08, end: 2026-12-08}
+    - task: tooling/89
+      planned: {start: 2026-12-09, end: 2026-12-09}
+    - task: tooling/91
+      planned: {start: 2026-12-09, end: 2026-12-10}
+    - task: tooling/90
+      planned: {start: 2026-12-10, end: 2026-12-11}
+    - task: tooling/88
+      planned: {start: 2026-12-11, end: 2026-12-11}
+    - task: tooling/92
+      planned: {start: 2026-12-11, end: 2026-12-11}
+    - task: tooling/94
+      planned: {start: 2026-12-11, end: 2026-12-11}
