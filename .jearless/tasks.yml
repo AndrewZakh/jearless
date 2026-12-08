@@ -430,6 +430,11 @@ tasks:
         the receipt after the write is real, reset an empty stale local ride
         branch, refuse loudly when it carries unpushed commits"
       story_points: 3
+    - id: 94
+      summary: 'the sprint release — jear release: the changelog section, the
+        timeline snapshot, the PM report, the annotated tag, the trusted publish,
+        the PyPI verify'
+      story_points: 1
   avh:
     - id: 1
       summary: "Branch class matches several remote branches — resolution warns
