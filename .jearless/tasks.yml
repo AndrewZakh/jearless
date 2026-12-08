@@ -409,6 +409,13 @@ tasks:
         doctor and changelog must match the same configured pattern — the
         branch name is the carrier (the tooling/67 {n} precedent)
       story_points: 5
+    - id: 91
+      summary: MD export — the registry as a markdown file, one section
+        per task, the md descriptions in the body; the CSV stays the
+        machine format
+      depends_on:
+        - 89
+      story_points: 2
   avh:
     - id: 1
       summary: "Branch class matches several remote branches — resolution warns
