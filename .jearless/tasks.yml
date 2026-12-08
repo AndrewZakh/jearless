@@ -396,6 +396,12 @@ tasks:
       summary: a worked ride is a delivery — planning-type tasks close on
         their registry merge; log and branch search see registry rides
       story_points: 3
+    - id: 89
+      summary: 'MD lite — the task description lives in tasks.yml: the field
+        is already read (the CSV export, find) but nothing writes it; a write
+        path for light markdown (paragraphs, lists, inline code) folded by the
+        house emitter'
+      story_points: 3
   avh:
     - id: 1
       summary: "Branch class matches several remote branches — resolution warns
