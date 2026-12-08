@@ -402,6 +402,13 @@ tasks:
         path for light markdown (paragraphs, lists, inline code) folded by the
         house emitter'
       story_points: 3
+    - id: 90
+      summary: custom branch convention — the work-branch pattern
+        ({kind}/{project}/{num}/{slug}) configurable in .jearless.toml,
+        today's kind/project/id-slug form as the default; the state join,
+        doctor and changelog must match the same configured pattern — the
+        branch name is the carrier (the tooling/67 {n} precedent)
+      story_points: 5
   avh:
     - id: 1
       summary: "Branch class matches several remote branches — resolution warns
