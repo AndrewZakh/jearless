@@ -416,6 +416,13 @@ tasks:
       depends_on:
         - 89
       story_points: 2
+    - id: 92
+      summary: the --depends validation reads the trunk registry only — an
+        id riding an open registry branch is invisible to a same-burst
+        --depends (hit live twice on 2026-12-08 while registering
+        tooling/89-91); the validator reads open ride branches by content
+        (the tooling/78 content-read rule)
+      story_points: 2
   avh:
     - id: 1
       summary: "Branch class matches several remote branches — resolution warns
