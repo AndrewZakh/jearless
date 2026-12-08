@@ -18,6 +18,7 @@ import conftest as conftest_helpers
 from jearless import add as add_mod
 from jearless import forge as forge_module
 from jearless import gitwrap, registry
+from jearless.errors import JearlessError
 from jearless.gitwrap import GitError
 
 REGISTRY = "tasks:\n  p:\n    - id: 1\n      summary: seed task\n"
@@ -339,3 +340,47 @@ def test_twin_guard_when_even_the_undo_fails(two_clones, monkeypatch, capsys):
     assert "written and staged" in captured.out
     text = (alpha / "tasks.yml").read_text(encoding="utf-8")
     assert text.count("twin bait") == 1, "the entry was written twice"
+
+
+def test_stale_local_ride_branch_resets_when_empty(two_clones, monkeypatch, capsys):
+    """issue #85 / tooling/93: a crashed run leaves a local registry branch
+    whose remote counterpart is gone. Empty, it resets — the push is the
+    claim, the name is free again, and the add lands the entry."""
+    alpha, _beta = two_clones
+    gitwrap.run(["branch", "registry/p/2"], alpha)  # the empty leftover
+    monkeypatch.setattr(forge_module, "add_ride", conftest_helpers.real_add_ride)
+    assert add_mod.add(alpha, "p", "sprint 3 planning") == 2
+    captured = capsys.readouterr()
+    assert "resetting the stale local ride branch" in captured.out
+    assert "task p/2 added" in captured.out  # the receipt, after the write
+    # the entry lives on the ride branch; the trunk stays clean until the PR
+    # merges (the insertion contract's moment 3)
+    branch_text = gitwrap.out(["show", "origin/registry/p/2:tasks.yml"], alpha)
+    assert branch_text.count("sprint 3 planning") == 1
+    assert "sprint 3 planning" not in (alpha / "tasks.yml").read_text(encoding="utf-8")
+    assert "registry/p/2" in gitwrap.out(["ls-remote", "--heads", "origin"], alpha)
+    assert gitwrap.out(["branch", "--show-current"], alpha) == "main"
+
+
+def test_stale_local_ride_branch_with_commits_refuses_loudly(two_clones, monkeypatch, capsys):
+    """issue #85 / tooling/93: the stale branch carries unpushed entries —
+    the ride refuses loudly, the success line stays silent (it used to print
+    before the ride even started), nothing is written anywhere, and a human
+    decides the branch's fate."""
+    alpha, _beta = two_clones
+    gitwrap.run(["checkout", "-q", "-b", "registry/p/2"], alpha)
+    (alpha / "tasks.yml").write_text(
+        "tasks:\n  p:\n    - id: 1\n      summary: seed task\n"
+        "    - id: 2\n      summary: lost draft\n",
+        encoding="utf-8",
+    )
+    gitwrap.run(["add", "tasks.yml"], alpha)
+    gitwrap.run(["commit", "-q", "-m", "a crashed run's entry"], alpha)
+    gitwrap.run(["checkout", "-q", "main"], alpha)
+    monkeypatch.setattr(forge_module, "add_ride", conftest_helpers.real_add_ride)
+    with pytest.raises(JearlessError, match="unpushed"):
+        add_mod.add(alpha, "p", "sprint 3 planning")
+    captured = capsys.readouterr()
+    assert "task p/2 added" not in captured.out, "the success line lied"
+    assert "sprint 3 planning" not in (alpha / "tasks.yml").read_text(encoding="utf-8")
+    assert gitwrap.out(["branch", "--show-current"], alpha) == "main"

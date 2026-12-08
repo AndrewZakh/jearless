@@ -18,6 +18,7 @@ import urllib.request
 from pathlib import Path
 
 from jearless import gitwrap
+from jearless.errors import JearlessError
 
 _LABELS_FLAG = "--label"
 
@@ -154,7 +155,31 @@ def add_ride(
     else:
         branch = prefix + str(num)
         fresh = True
-        gitwrap.run(["checkout", "-q", "-b", branch, base], cwd)
+        # tooling/93 (issue #85): a stale LOCAL ride branch — a crashed run's
+        # leftover whose remote counterpart is gone (a force-push, a deleted
+        # branch) — blocks the checkout. The remote is the claim (the push IS
+        # the claim): with nothing on the remote the name is free again. An
+        # empty leftover resets; one carrying commits dies loudly — silent
+        # success never, and unpushed entries die only by a human decision.
+        try:
+            gitwrap.out(["rev-parse", "--verify", "--quiet", f"refs/heads/{branch}"], cwd)
+            carried = gitwrap.out(["rev-list", "--count", f"{base}..{branch}"], cwd)
+        except gitwrap.GitError:
+            carried = None  # no local branch — the fresh checkout below
+        if carried is not None and carried != "0":
+            raise JearlessError(
+                f"the ride branch {branch} exists locally with {carried} unpushed "
+                "commit(s) and no remote counterpart — inspect and delete it by hand; "
+                "the id is not assigned"
+            )
+        if carried is not None:
+            print(
+                f"jear: resetting the stale local ride branch {branch} "
+                "(no remote counterpart, no commits of its own)"
+            )
+            gitwrap.run(["checkout", "-q", "-B", branch, base], cwd)
+        else:
+            gitwrap.run(["checkout", "-q", "-b", branch, base], cwd)
     rel = [os.path.relpath(os.path.join(str(cwd), str(item)), str(cwd)) for item in files]
     try:
         apply_entry(cwd)
