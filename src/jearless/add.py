@@ -217,7 +217,6 @@ def add(
         registry.dump_emitted(yaml, data, path)
 
     if gitwrap.is_repo(cwd):
-        print(f"task {project}/{next_id} added")
         rode = forge.add_ride(
             cwd,
             project=project,
@@ -253,7 +252,12 @@ def add(
                 else:
                     apply_entry(cwd)
                 gitwrap.run(["add", str(path)], cwd)
+                # tooling/93 (issue #85): the receipt prints only after the
+                # write is real — a ride that never started says nothing.
+                print(f"task {project}/{next_id} added")
                 print("the registry edit is written and staged — open the pull request by hand")
+        else:
+            print(f"task {project}/{next_id} added")
     else:
         apply_entry(cwd)
         print(f"task {project}/{next_id} added — the registry is written; commit it when the repo exists")
