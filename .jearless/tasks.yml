@@ -423,6 +423,13 @@ tasks:
         tooling/89-91); the validator reads open ride branches by content
         (the tooling/78 content-read rule)
       story_points: 2
+    - id: 93
+      summary: "add prints the success line before the ride starts — a ride
+        that cannot begin (a stale local registry branch blocks the checkout)
+        still announces 'task added' with the entry nowhere (issue #85); print
+        the receipt after the write is real, reset an empty stale local ride
+        branch, refuse loudly when it carries unpushed commits"
+      story_points: 3
   avh:
     - id: 1
       summary: "Branch class matches several remote branches — resolution warns
