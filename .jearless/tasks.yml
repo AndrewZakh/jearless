@@ -435,6 +435,16 @@ tasks:
         timeline snapshot, the PM report, the annotated tag, the trusted publish,
         the PyPI verify'
       story_points: 1
+    - id: 95
+      summary: 'cross-repo effort attribution — a read-through report over peer
+        jearless repos (a [peers] section in .jearless.toml): cycle time, task
+        counts and authors via the mailmap join; the window is the calendar,
+        or the submodule pin movement when the peer rides as a submodule (voohook);
+        velocity stays per-repo, the registries never merge, no cross-repo depends_on
+        (one carrier per fact); open questions: the peer version drift (voohook
+        runs an ancient jearless), the exact metrics set, and the trigger —
+        the hand-join must hurt first'
+      story_points: 5
   avh:
     - id: 1
       summary: "Branch class matches several remote branches — resolution warns
