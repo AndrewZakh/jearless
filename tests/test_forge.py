@@ -143,7 +143,9 @@ def test_add_burst_rides_one_branch(repo, monkeypatch, capsys):
     assert gitwrap.out(["symbolic-ref", "--short", "HEAD"], repo) == "main"
     assert gitwrap.out(["status", "--porcelain"], repo) == ""
     out = capsys.readouterr().out
-    assert "the entry joined the open pull request on registry/p/2" in out
+    # tooling/96: jear cannot see whether a pull request is open — the
+    # message claims only what the transport knows
+    assert "the entry joined the registry ride on registry/p/2" in out
 
 
 def test_add_burst_skips_rejected_branches(repo, monkeypatch):

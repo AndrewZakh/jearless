@@ -17,10 +17,39 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
-from jearless import gitwrap
+from jearless import config, gitwrap, registry
 from jearless.errors import JearlessError
 
 _LABELS_FLAG = "--label"
+
+
+def _registry_ids(cwd: Path, ref: str) -> set[tuple[str, int]]:
+    """The (project, id) pairs a ref's registry carries, across both homes.
+    Unreadable or broken registries come back empty — the caller treats
+    that as "cannot tell", never as a claim."""
+    for home in (f"{config.HOMEDIR}/{registry.REGISTRY_NAME}", registry.REGISTRY_NAME):
+        try:
+            text = gitwrap.out(["show", f"{ref}:{home}"], cwd)
+        except gitwrap.GitError:
+            continue  # the registry lives in the other home on that ref
+        try:
+            return {(t.project, t.id) for t in registry.from_text(text, ref).all()}
+        except JearlessError:
+            return set()
+    return set()
+
+
+def _merged_into_trunk(cwd: Path, remote: str, branch: str, base: str) -> bool:
+    """True when every registry entry the branch carries is already on the
+    trunk (task tooling/96, issue #93): the branch's MR was merged and the
+    source branch was left behind — closed history, the same treatment the
+    -rejected branches get. Read by content, never by name (tooling/78):
+    ancestry lies on squash merges, the entries do not. Anything unreadable
+    stays conservative — not merged, joinable as today."""
+    branch_ids = _registry_ids(cwd, f"{remote}/{branch}")
+    if not branch_ids:
+        return False  # nothing readable: cannot tell — never claim it
+    return branch_ids <= _registry_ids(cwd, base)
 
 
 def _run(args: list[str], cwd: Path) -> str | None:
@@ -147,8 +176,19 @@ def add_ride(
             name,
         ),
     )
-    if existing:
-        branch = existing[-1]
+    # tooling/96 (issue #93): a merged-and-left-behind registry branch is
+    # closed history too — every entry it carries already lives on the
+    # trunk. Joining it used to land the new entry on a stale snapshot that
+    # never reached the trunk. Skipped by content (the tooling/78 rule):
+    # ancestry lies on squash merges, the entries do not.
+    open_rides: list[str] = []
+    for name in existing:
+        if _merged_into_trunk(cwd, remote, name, base):
+            print(f"jear: {name} is already merged — closed history, skipped")
+            continue
+        open_rides.append(name)
+    if open_rides:
+        branch = open_rides[-1]
         fresh = False
         gitwrap.run(["fetch", "-q", remote], cwd)
         gitwrap.run(["checkout", "-q", "-B", branch, f"{remote}/{branch}"], cwd)
@@ -217,7 +257,9 @@ def add_ride(
         url = open_pr(cwd, base, branch, title, body, labels=(label,))
         print(f"PR: {url}" if url else f"open the PR by hand: {branch} -> {base}")
     else:
-        print(f"the entry joined the open pull request on {branch} — it updates itself")
+        # tooling/96 (issue #93): jear cannot see whether a pull request is
+        # open — say only what the transport knows.
+        print(f"the entry joined the registry ride on {branch} — an open pull request updates itself")
     if origin_branch != branch:
         gitwrap.run(["checkout", "-q", origin_branch], cwd)
     return True
