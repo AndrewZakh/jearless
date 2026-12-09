@@ -384,3 +384,53 @@ def test_stale_local_ride_branch_with_commits_refuses_loudly(two_clones, monkeyp
     assert "task p/2 added" not in captured.out, "the success line lied"
     assert "sprint 3 planning" not in (alpha / "tasks.yml").read_text(encoding="utf-8")
     assert gitwrap.out(["branch", "--show-current"], alpha) == "main"
+
+
+def test_merged_registry_branch_is_closed_history(two_clones, monkeypatch, capsys):
+    """issue #93 / tooling/96: a registry branch left on the remote after its
+    MR merged is closed history — the burst must not ride it. Riding it used
+    to land the new entry on a stale snapshot (without everything the trunk
+    gained since) that never reached the trunk, while the receipt claimed an
+    open pull request. A fresh ride starts instead."""
+    alpha, _beta = two_clones
+    monkeypatch.setattr(forge_module, "add_ride", conftest_helpers.real_add_ride)
+    assert add_mod.add(alpha, "p", "second") == 2
+    gitwrap.run(["checkout", "-q", "main"], alpha)
+    gitwrap.run(
+        ["merge", "-q", "--no-ff", "registry/p/2", "-m", "Merge branch 'registry/p/2'"], alpha
+    )
+    gitwrap.run(["push", "-q", "origin", "main"], alpha)
+    # the trunk moves on: a hand-made entry lands while the branch sits stale
+    text = (alpha / "tasks.yml").read_text(encoding="utf-8")
+    (alpha / "tasks.yml").write_text(text + "  docs:\n    - id: 1\n      summary: later\n", encoding="utf-8")
+    gitwrap.run(["add", "tasks.yml"], alpha)
+    gitwrap.run(["commit", "-q", "-m", "tasks.yml: docs/1"], alpha)
+    gitwrap.run(["push", "-q", "origin", "main"], alpha)
+
+    assert add_mod.add(alpha, "p", "third") == 3
+    captured = capsys.readouterr()
+    assert "closed history, skipped" in captured.out
+    fresh = gitwrap.out(["show", "origin/registry/p/3:tasks.yml"], alpha)
+    assert "third" in fresh and "later" in fresh, "the fresh ride must carry the trunk"
+    assert "third" not in gitwrap.out(["show", "origin/registry/p/2:tasks.yml"], alpha)
+    assert gitwrap.out(["branch", "--show-current"], alpha) == "main"
+
+
+def test_squash_merged_registry_branch_is_closed_history(two_clones, monkeypatch, capsys):
+    """tooling/96: the squash case — the entries live on the trunk but the
+    branch tip is not an ancestor of it (ancestry lies on squash). The
+    content check (the tooling/78 rule) still recognizes closed history."""
+    alpha, _beta = two_clones
+    monkeypatch.setattr(forge_module, "add_ride", conftest_helpers.real_add_ride)
+    assert add_mod.add(alpha, "p", "second") == 2
+    gitwrap.run(["checkout", "-q", "main"], alpha)
+    gitwrap.run(["merge", "--squash", "registry/p/2"], alpha)
+    gitwrap.run(["commit", "-q", "-m", "registry/p/2 (squash-merged)"], alpha)
+    gitwrap.run(["push", "-q", "origin", "main"], alpha)
+    assert "second" in (alpha / "tasks.yml").read_text(encoding="utf-8")
+
+    assert add_mod.add(alpha, "p", "third") == 3
+    captured = capsys.readouterr()
+    assert "closed history, skipped" in captured.out
+    fresh = gitwrap.out(["show", "origin/registry/p/3:tasks.yml"], alpha)
+    assert "third" in fresh and "second" in fresh
