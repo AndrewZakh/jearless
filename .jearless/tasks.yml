@@ -445,6 +445,14 @@ tasks:
         runs an ancient jearless), the exact metrics set, and the trigger —
         the hand-join must hurt first'
       story_points: 5
+    - id: 96
+      summary: 'add joins a registry branch whose PR is already merged — the
+        entry lands on an outdated snapshot and never reaches the trunk, while
+        the receipt claims an open pull request (issue #93); a registry branch
+        whose entries all live on the trunk is closed history like the -rejected
+        ones — skip it by content (the tooling/78 rule), robust to squash merges
+        where ancestry lies'
+      story_points: 3
   avh:
     - id: 1
       summary: "Branch class matches several remote branches — resolution warns
