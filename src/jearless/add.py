@@ -29,6 +29,25 @@ def _max_from_archives(cwd: Path, project: str) -> int:
     return registry.load_all(cwd).max_id(project)
 
 
+def _max_from_trunk(cwd: Path, cfg: config.Config, remote: str, project: str) -> int | None:
+    """The highest id the REMOTE trunk's registry carries (task tooling/97,
+    issue #96): the local registry can lag the remote by whole merges — a
+    registration that landed through the forge's web UI is invisible to a
+    stale checkout, and the allocator would hand its id out again. Best
+    effort: an unreachable or unborn remote trunk yields None and the
+    caller stays on the local view."""
+    for home in (f"{config.HOMEDIR}/{REGISTRY_NAME}", REGISTRY_NAME):
+        try:
+            text = gitwrap.out(["show", f"{remote}/{cfg.trunk_ref}:{home}"], cwd)
+        except gitwrap.GitError:
+            continue  # the registry lives in the other home on that ref
+        try:
+            return registry.from_text(text, f"{remote}/{cfg.trunk_ref}").max_id(project)
+        except JearlessError:
+            return None
+    return None
+
+
 def _max_from_branches(cwd: Path, cfg: config.Config, project: str, remote: str) -> int | None:
     """None means origin is unreachable: the id is then based on the registry only."""
     try:
@@ -126,26 +145,37 @@ def _entry_in_file(path: Path, project: str, num: int) -> bool:
 
 
 def _race_winner(cwd: Path, remote: str, project: str, num: int) -> str | None:
-    """The summary the race winner already landed on the ride branch — None
-    when the branch is gone, the id is free there, or the remote is silent
+    """The summary of whoever already carries this id on the remote's open
+    ride branches — None when no branch carries it, or the remote is silent
     (task tooling/75). The loser reads WHO took the id before staging
     anything: following the old "open the PR by hand" advice landed
-    duplicates that refuse every identity-reading command."""
-    name = f"registry/{project}/{num}"
+    duplicates that refuse every identity-reading command. Every open ride
+    branch of the project is a candidate (task tooling/97): the loser may
+    have JOINED an older branch — the fresh-ride name is not the only place
+    a collision lives."""
     try:
         gitwrap.run(["fetch", "--quiet", remote], cwd)
     except gitwrap.GitError:
         return None  # offline: manual territory, nothing to compare against
-    for home in (f"{config.HOMEDIR}/{REGISTRY_NAME}", REGISTRY_NAME):
-        try:
-            text = gitwrap.out(["show", f"{remote}/{name}:{home}"], cwd)
-        except gitwrap.GitError:
-            text = None  # the registry lives in the other home on that branch
-            continue
-        for task in registry.from_text(text, name).all():
-            if task.id == num:
-                return task.summary
-        return None
+    prefix = f"registry/{project}/"
+    branches = [
+        f"registry/{project}/{num}",
+        *(
+            name
+            for name in gitwrap.remote_heads(cwd, remote)
+            if name.startswith(prefix) and not name.endswith("-rejected")
+        ),
+    ]
+    for name in dict.fromkeys(branches):
+        for home in (f"{config.HOMEDIR}/{REGISTRY_NAME}", REGISTRY_NAME):
+            try:
+                text = gitwrap.out(["show", f"{remote}/{name}:{home}"], cwd)
+            except gitwrap.GitError:
+                continue  # the registry lives in the other home on that branch
+            for task in registry.from_text(text, name).all():
+                if task.id == num:
+                    return task.summary
+            break  # this branch's registry read fine: its answer is final
     return None
 
 
@@ -170,7 +200,31 @@ def add(
     cfg = config.load(cwd)
     _guard(cwd, cfg, summary, remote, yes)
     reg = registry.load(cwd)
+    # the remote truth first (task tooling/97, issue #96): every judgment
+    # below — the merged check, the ride base, the id floor — reads
+    # origin/<trunk>, which is only real after a fetch. Offline, add
+    # degrades to today's local view loudly.
+    try:
+        gitwrap.run(["fetch", "--quiet", remote], cwd)
+    except gitwrap.GitError as exc:
+        print(f"jear: cannot fetch '{remote}' — judging against the local state ({exc})", file=sys.stderr)
+    remote_trunk = f"{remote}/{cfg.trunk_ref}"
+    if gitwrap.rev_parse(remote_trunk, cwd) is not None:
+        local_ref = cfg.trunk_ref
+        if gitwrap.rev_parse(local_ref, cwd) is not None:
+            behind = gitwrap.out(
+                ["rev-list", "--count", f"{local_ref}..{remote_trunk}"], cwd
+            )
+            if behind != "0":
+                print(
+                    f"jear: the local trunk is {behind} commit(s) behind {remote_trunk}"
+                    " — judging against the remote; `git pull --ff-only` when convenient",
+                    file=sys.stderr,
+                )
     candidates = [reg.max_id(project), _max_from_archives(cwd, project)]
+    from_trunk = _max_from_trunk(cwd, cfg, remote, project)
+    if from_trunk is not None:
+        candidates.append(from_trunk)
     from_branches = _max_from_branches(cwd, cfg, project, remote)
     if from_branches is not None:
         candidates.append(from_branches)
@@ -232,7 +286,7 @@ def add(
             title=f"tasks.yml: {project}/{next_id} — {summary}",
             body=f"{project}/{next_id}: {summary}\n\n(the registry mutation rides the forge — task tooling/53)",
             label="registry",
-            base=cfg.trunk_ref,
+            base=remote_trunk,  # the ride judges and forks from the remote truth (tooling/97)
             trunk=cfg.trunk_ref,
             remote=remote,
             apply_entry=apply_entry,
