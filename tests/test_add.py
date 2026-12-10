@@ -203,3 +203,49 @@ def test_add_id_counts_archives_in_both_homes(origin_and_clone, capsys):
     add_mod.add(clone, "p", "a fresh task", None, yes=True)
     text = (home / "tasks.yml").read_text(encoding="utf-8")
     assert "- id: 6" in text  # union max 5 + 1; the root-only glob allocated 3
+
+
+def test_same_burst_depends_sees_the_open_ride(origin_and_clone, monkeypatch):
+    """task tooling/92: the carve add rides an OPEN registry branch — a
+    --depends on it resolves BY CONTENT of that branch (hit live on
+    2026-12-08 registering tooling/89-91: two 'no such task' refusals in
+    one burst, because the validator read the trunk only)."""
+    import conftest as conftest_helpers
+    from jearless import forge as forge_module
+
+    _bare, clone = origin_and_clone
+    (clone / ".jearless").mkdir()
+    (clone / ".jearless" / "tasks.yml").write_text(
+        "tasks:\n  p:\n    - id: 1\n      summary: seed\n", encoding="utf-8"
+    )
+    gitwrap.run(["add", ".jearless/tasks.yml"], clone)
+    gitwrap.run(["commit", "-q", "-m", "registry"], clone)
+    gitwrap.run(["push", "-q", "-u", "origin", "main"], clone)
+    monkeypatch.setattr(forge_module, "add_ride", conftest_helpers.real_add_ride)
+
+    assert add_mod.add(clone, "p", "the umbrella", yes=True) == 2  # the open ride
+    # the split depends on the umbrella: its id lives on the OPEN branch only
+    assert add_mod.add(clone, "p", "the split", depends=["2"]) == 3
+    branch_file = gitwrap.out(["show", "origin/registry/p/2:.jearless/tasks.yml"], clone)
+    assert "the split" in branch_file
+    assert "depends_on" in branch_file and "- 2" in branch_file  # the link to the umbrella
+
+
+def test_same_burst_depends_still_refuses_unknown_ids(origin_and_clone, monkeypatch):
+    """task tooling/92: reading open rides widens the known set, it does not
+    open the door to phantom ids."""
+    import conftest as conftest_helpers
+    from jearless import forge as forge_module
+
+    _bare, clone = origin_and_clone
+    (clone / ".jearless").mkdir()
+    (clone / ".jearless" / "tasks.yml").write_text(
+        "tasks:\n  p:\n    - id: 1\n      summary: seed\n", encoding="utf-8"
+    )
+    gitwrap.run(["add", ".jearless/tasks.yml"], clone)
+    gitwrap.run(["commit", "-q", "-m", "registry"], clone)
+    gitwrap.run(["push", "-q", "-u", "origin", "main"], clone)
+    monkeypatch.setattr(forge_module, "add_ride", conftest_helpers.real_add_ride)
+    assert add_mod.add(clone, "p", "the umbrella", yes=True) == 2
+    with pytest.raises(JearlessError, match="open ride branch"):
+        add_mod.add(clone, "p", "the split", depends=["99"])

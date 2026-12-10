@@ -29,6 +29,34 @@ def _max_from_archives(cwd: Path, project: str) -> int:
     return registry.load_all(cwd).max_id(project)
 
 
+def _known_ids(cwd: Path, cfg: config.Config, remote: str) -> set[tuple[str, int]]:
+    """The registry+archives union plus every entry riding an OPEN registry
+    branch on the remote (task tooling/92): a same-burst --depends must see
+    the ids the burst itself created — they live on the ride branch until
+    its PR merges (hit live on 2026-12-08 registering tooling/89-91: two
+    "no such task" refusals in one burst). Read by content, never by name
+    (the tooling/78 rule); offline degrades to the local union."""
+    known = {(t.project, t.id) for t in registry.load_all(cwd).all()}
+    try:
+        heads = gitwrap.remote_heads(cwd, remote)
+    except gitwrap.GitError:
+        return known
+    for name in heads:
+        if not name.startswith("registry/") or name.endswith("-rejected"):
+            continue
+        for home in (f"{config.HOMEDIR}/{REGISTRY_NAME}", REGISTRY_NAME):
+            try:
+                text = gitwrap.out(["show", f"{remote}/{name}:{home}"], cwd)
+            except gitwrap.GitError:
+                continue  # the registry lives in the other home on that branch
+            try:
+                known.update((t.project, t.id) for t in registry.from_text(text, name).all())
+            except JearlessError:
+                pass  # a broken peer registry: what the trunk knows stands
+            break
+    return known
+
+
 def _max_from_trunk(cwd: Path, cfg: config.Config, remote: str, project: str) -> int | None:
     """The highest id the REMOTE trunk's registry carries (task tooling/97,
     issue #96): the local registry can lag the remote by whole merges — a
@@ -241,11 +269,12 @@ def add(
         # existence loop would misreport this as "no such task"
         if (project, next_id) in deps:
             raise JearlessError("--depends: the new task cannot point at itself")
-        known = {(t.project, t.id) for t in registry.load_all(cwd).all()}
+        known = _known_ids(cwd, cfg, remote)
         for dep in deps:
             if dep not in known:
                 raise JearlessError(
-                    f"--depends {dep[0]}/{dep[1]}: no such task in the registry or archives"
+                    f"--depends {dep[0]}/{dep[1]}: no such task in the registry, "
+                    "the archives, or an open ride branch"
                 )
 
     path = reg.path  # the resolved home (or the .jearless birth path)
