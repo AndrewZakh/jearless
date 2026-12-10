@@ -1,4 +1,8 @@
 # Changelog
+## v1.18.16 (2026-12-10)
+### Other
+- tooling-98: the configs single home — the root .yamllint.yml was a stale duplicate (the hook already reads .linter/.yamllint.yml) and the root .markdownlint.yaml only fed cli2's cwd discovery; both live in .linter/ now, the markdownlint-cli2 hook passes --config, the moot ignore entries cleaned — the house configs travel as one .linter/ directory
+
 ## v1.18.15 (2026-12-10)
 ### Added
 - tooling-88: a worked ride is a delivery — planning-type tasks close on their registry merge; log and branch search see registry rides
