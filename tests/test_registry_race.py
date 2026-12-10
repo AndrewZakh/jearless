@@ -245,13 +245,16 @@ def test_race_loser_gets_honest_directions(two_clones, monkeypatch, capsys):
 
     def sneaky_alpha_push(args, cwd, env=None):
         result = real_run(args, cwd, env)
-        # alpha lands another commit on the branch while beta is mid-ride —
-        # the timing race the push arbitrates, made deterministic
+        # alpha lands the SAME id on the branch while beta is mid-ride — the
+        # timing race the push arbitrates, made deterministic. (The tooling/97
+        # fetch closed the stale-view race: beta's allocation sees the branch
+        # content and takes id 3; the collision moved into the commit-to-push
+        # window, where the arbitration always lived.)
         if args and args[0] == "commit" and Path(cwd) == Path(beta):
             gitwrap.run(["checkout", "-q", "registry/p/2"], alpha)
             body = (alpha / "tasks.yml").read_text(encoding="utf-8")
             (alpha / "tasks.yml").write_text(
-                body + "    - id: 9\n      summary: alpha sneaks in\n", encoding="utf-8"
+                body + "    - id: 3\n      summary: task from alpha\n", encoding="utf-8"
             )
             gitwrap.run(["add", "tasks.yml"], alpha)
             real_run(["commit", "-q", "-m", "alpha sneaks in"], alpha)
@@ -260,10 +263,11 @@ def test_race_loser_gets_honest_directions(two_clones, monkeypatch, capsys):
         return result
 
     monkeypatch.setattr(gitwrap, "run", sneaky_alpha_push)
-    # beta works from the same stale view and loses the race for the same id
-    assert add_mod.add(beta, "p", "task from beta") == 2
+    # beta works from a view where the branch carries only id 2 — and loses
+    # id 3 in the commit-to-push window
+    assert add_mod.add(beta, "p", "task from beta") == 3
     out = capsys.readouterr().out
-    assert "the race for p/2 was lost" in out
+    assert "the race for p/3 was lost" in out
     assert "the push was rejected" in out  # forge names the arbitration
     assert "task from alpha" in out  # the winner's summary, named
     assert "re-run" in out
@@ -434,3 +438,48 @@ def test_squash_merged_registry_branch_is_closed_history(two_clones, monkeypatch
     assert "closed history, skipped" in captured.out
     fresh = gitwrap.out(["show", "origin/registry/p/3:tasks.yml"], alpha)
     assert "third" in fresh and "second" in fresh
+
+
+def test_stale_local_trunk_skips_the_merged_branch(two_clones, monkeypatch, capsys):
+    """issue #96 case 1 (the tooling/96 residual): the local trunk predates
+    the ride's merge and the merged branch was left on the remote — the
+    merge check judges against the REMOTE trunk (fetched), not the stale
+    local one, so the branch is skipped and a fresh ride forks from the
+    remote truth."""
+    alpha, beta = two_clones
+    monkeypatch.setattr(forge_module, "add_ride", conftest_helpers.real_add_ride)
+    assert add_mod.add(alpha, "p", "second") == 2
+    gitwrap.run(["checkout", "-q", "main"], alpha)
+    gitwrap.run(
+        ["merge", "-q", "--no-ff", "registry/p/2", "-m", "Merge branch 'registry/p/2'"], alpha
+    )
+    gitwrap.run(["push", "-q", "origin", "main"], alpha)  # merged, branch NOT deleted
+    # beta is stale by construction: it cloned before alpha's merge
+    assert add_mod.add(beta, "p", "third") == 3
+    captured = capsys.readouterr()
+    assert "closed history, skipped" in captured.out
+    assert "behind" in captured.err  # the loud warning names the gap
+    fresh = gitwrap.out(["show", "origin/registry/p/3:tasks.yml"], beta)
+    assert "third" in fresh and "later" not in fresh
+    # the fresh ride forked from the remote trunk, not the stale local one
+    gitwrap.run(["fetch", "-q", "origin"], beta)
+    assert gitwrap.is_ancestor("origin/main", "origin/registry/p/3", beta)
+
+
+def test_id_floor_reads_the_remote_trunk(two_clones, monkeypatch, capsys):
+    """issue #96 case 3: the remote trunk already carries p/2 (merged, the
+    ride branch auto-deleted) and the stale local registry does not — the
+    allocator reads the remote trunk's registry and the id is NOT reused."""
+    alpha, beta = two_clones
+    monkeypatch.setattr(forge_module, "add_ride", conftest_helpers.real_add_ride)
+    assert add_mod.add(alpha, "p", "second") == 2
+    gitwrap.run(["checkout", "-q", "main"], alpha)
+    gitwrap.run(
+        ["merge", "-q", "--no-ff", "registry/p/2", "-m", "Merge branch 'registry/p/2'"], alpha
+    )
+    gitwrap.run(["push", "-q", "origin", "main"], alpha)
+    gitwrap.run(["push", "-q", "origin", "--delete", "registry/p/2"], alpha)  # the forge auto-delete
+    assert add_mod.add(beta, "p", "third") == 3
+    fresh = gitwrap.out(["show", "origin/registry/p/3:tasks.yml"], beta)
+    assert "third" in fresh
+    assert "second" in fresh  # built on the remote trunk's snapshot, nothing lost

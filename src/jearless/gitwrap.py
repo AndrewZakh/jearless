@@ -46,6 +46,14 @@ def lines(args: list[str], cwd: Path, env: dict[str, str] | None = None) -> list
     return [ln for ln in run(args, cwd, env).stdout.splitlines() if ln.strip()]
 
 
+def rev_parse(ref: str, cwd: Path) -> str | None:
+    """The ref's sha, or None when it does not resolve (a quiet probe)."""
+    proc = _git(["rev-parse", "--verify", "--quiet", ref], cwd)
+    if proc.returncode != 0:
+        return None
+    return proc.stdout.strip() or None
+
+
 def is_repo(cwd: Path) -> bool:
     proc = _git(["rev-parse", "--is-inside-work-tree"], cwd)
     return proc.returncode == 0 and proc.stdout.strip() == "true"
