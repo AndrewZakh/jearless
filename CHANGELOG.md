@@ -1,4 +1,20 @@
 # Changelog
+## v1.18.15 (2026-12-10)
+### Added
+- tooling-88: a worked ride is a delivery — planning-type tasks close on their registry merge; log and branch search see registry rides
+- tooling-89: MD lite — the task description lives in tasks.yml: the field is already read (the CSV export, find) but nothing writes it; a write path for light markdown (paragraphs, lists, inline code) folded by the house emitter
+- tooling-90: custom branch convention — the work-branch pattern ({kind}/{project}/{num}/{slug}) configurable in .jearless.toml, today's kind/project/id-slug form as the default; the state join, doctor and changelog must match the same configured pattern — the branch name is the carrier (the tooling/67 {n} precedent)
+- tooling-91: MD export — the registry as a markdown file, one section per task, the md descriptions in the body; the CSV stays the machine format
+### Fixed
+- tooling-92: the --depends validation reads the trunk registry only — an id riding an open registry branch is invisible to a same-burst --depends (hit live twice on 2026-12-08 while registering tooling/89-91); the validator reads open ride branches by content (the tooling/78 content-read rule)
+- tooling-93: add prints the success line before the ride starts — a ride that cannot begin (a stale local registry branch blocks the checkout) still announces 'task added' with the entry nowhere (issue #85); print the receipt after the write is real, reset an empty stale local ride branch, refuse loudly when it carries unpushed commits
+- tooling-96: add joins a registry branch whose PR is already merged — the entry lands on an outdated snapshot and never reaches the trunk, while the receipt claims an open pull request (issue #93); a registry branch whose entries all live on the trunk is closed history like the -rejected ones — skip it by content (the tooling/78 rule), robust to squash merges where ancestry lies
+- tooling-97: add on a trunk behind the remote judges locally — the merged registry branch is joined again (the #93 symptom through the stale-local-base hole, reproduced 2026-12-10), a fresh ride is cut from stale history, and an id the remote trunk already carries is reused; fetch first and judge against origin/<trunk>: the merged check, the id floor and the ride base all read the remote trunk, with a loud warning naming how many commits the local trunk is behind (issue #96)
+### Other
+- planning-1: sprint 12 planning — the backlog into the commitment: MD lite (tooling/89), MD export (tooling/91, after 89), the custom branch convention (tooling/90), the deps validation (tooling/92); scrub the estimates, order the plan
+- tooling-87: the task insertion contract in the manifest — the five moments (id, ride, ride-merge, take, work-merge) and the seam rules (add stands on the trunk, take reads the trunk's registry, the ride is the transport and the human merges, the blind window) collected from the scattered decision history; the section lives at the manifest's top
+# 1 off-taxonomy merge(s) skipped — the visible hole (README)
+
 ## v1.14.11 (2026-12-04)
 ### Fixed
 - tooling-84: add writes the registry entry twice when the ride commit fails — the checkout back to main carries the staged entry and the direct-path fallback appends it again; restore the registry on ride failure and make apply_entry idempotent
