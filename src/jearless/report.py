@@ -40,6 +40,9 @@ def _task_merges(cwd: Path, cfg: config.Config, from_tag: str | None, to_ref: st
                 shipped_before.add((m.group("project"), int(m.group("num"))))
     refs = to_ref if isinstance(to_ref, list) else [to_ref]
     rev_range = [f"^{from_tag}", *refs] if from_tag else refs
+    # the worked rides (task tooling/88): planning-kind keys whose
+    # registration ride is the delivery, not bookkeeping
+    worked = state.worked_rides(cwd, cfg, refs)
     first: dict[tuple[str, int], str] = {}
     first_branch: dict[tuple[str, int], str] = {}
     returns: list[tuple[tuple[str, int], str]] = []
@@ -52,9 +55,11 @@ def _task_merges(cwd: Path, cfg: config.Config, from_tag: str | None, to_ref: st
         branch = state.branch_from_merge_subject(subject)
         m = cfg.match_branch(branch) if branch else None
         if m and m.group("type") == "registry":
-            # a registration is not work — off the entries and the
-            # fix-share denominator alike (task tooling/77)
-            continue
+            key = (m.group("project"), int(m.group("num")))
+            if key not in worked:
+                # a registration is not work — off the entries and the
+                # fix-share denominator alike (task tooling/77)
+                continue
         total_merges += 1
         if branch and branch.split("/", 1)[0] == "fix":
             fix_merges += 1

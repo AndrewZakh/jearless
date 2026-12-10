@@ -60,6 +60,7 @@ def _entries_from_history(
     subject is never trusted.
     """
     known = {(t.project, t.id) for t in reg.all()}
+    worked = state.worked_rides(cwd, cfg, range_args)
     sections: dict[str, list[tuple[tuple[str, int], str]]] = {}
     skipped = 0
     remerged = 0
@@ -69,10 +70,14 @@ def _entries_from_history(
     def _bookkeeping(subject: str) -> bool:
         """A registration ride's merge sells nothing: sanctioned bookkeeping
         passes silently — not an entry, not a skipped hole (task tooling/77,
-        the doctor's sanctioned-edit precedent)."""
+        the doctor's sanctioned-edit precedent). Task tooling/88: a worked
+        ride — the named task's live work branch declared planning — is the
+        delivery, and lands under its own kind's section."""
         branch = state.branch_from_merge_subject(subject)
         m = cfg.match_branch(branch) if branch else None
-        return bool(m and m.group("type") == "registry")
+        if not (m and m.group("type") == "registry"):
+            return False
+        return (m.group("project"), int(m.group("num"))) not in worked
 
     def _attr(subject: str, body: str, is_merge: bool):
         """(project, num, type, slug, dedupe-unit) — or None: unattributed."""
@@ -89,7 +94,13 @@ def _entries_from_history(
             m = cfg.match_branch(branch) if branch else None
             if m:
                 key = (m.group("project"), int(m.group("num")))
-                return (*key, m.group("type"), m.group("slug"), branch)
+                # task tooling/88: a worked ride declares its kind as planning
+                type_ = (
+                    "planning"
+                    if m.group("type") == "registry" and key in worked
+                    else m.group("type")
+                )
+                return (*key, type_, m.group("slug"), branch)
         return None
 
     def _enter(a) -> None:

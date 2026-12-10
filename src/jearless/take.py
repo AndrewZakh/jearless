@@ -13,7 +13,7 @@ from pathlib import Path
 from jearless import config, gitwrap, registry, slug, state
 from jearless.errors import JearlessError
 
-KINDS = ("feature", "fix", "chore")
+KINDS = ("feature", "fix", "chore", "planning")  # planning: the carve is the work (tooling/88)
 
 
 def _find_task(reg: registry.Registry, project: str, num: int) -> registry.Task:

@@ -15,8 +15,6 @@ from pathlib import Path
 from jearless import config, gitwrap, registry, state
 from jearless.errors import JearlessError
 
-_KINDS = ("feature", "fix", "chore")
-
 
 def run(cwd: Path, project: str, num: int, remote: str = "origin") -> int:
     cfg = config.load(cwd)
@@ -40,11 +38,29 @@ def run(cwd: Path, project: str, num: int, remote: str = "origin") -> int:
         if branch and marker in branch:
             per_branch.setdefault(branch, []).append((sha, cdate, subject))
 
-    # live branches matching the key (not yet merged)
+    # the registration ride (task tooling/88): the ride branch names the task
+    # exactly, and its merge — a worked ride is a planning card's delivery —
+    # belongs in the journal as much as any work merge
+    ride = f"registry/{project}/{num}"
+    ride_merges = gitwrap.lines(
+        ["log", trunk, "--merges", f"--grep={ride}", "--reverse",
+         "--format=%H%x1f%cd%x1f%s", "--date=short"],
+        cwd,
+    )
+    for line in ride_merges:
+        sha, cdate, subject = line.split("\x1f", 2)
+        branch = state.branch_from_merge_subject(subject)
+        if branch == ride:
+            per_branch.setdefault(ride, []).append((sha, cdate, subject))
+
+    # live branches matching the key (not yet merged) — kinds come from the
+    # configured convention, never a hardcoded list (task tooling/90)
     for name in gitwrap.lines(["branch", "-r", "--format=%(refname:short)"], cwd):
         short = name.removeprefix("origin/")
-        kind = short.split("/", 1)[0]
-        if kind in _KINDS and marker in short and short not in per_branch:
+        m = cfg.match_branch(short)
+        key = (m.group("project"), int(m.group("num"))) if m else None
+        is_ride = short == ride
+        if (key == (project, num) or is_ride) and short not in per_branch:
             per_branch[short] = []  # live, not yet merged
 
     if not per_branch:

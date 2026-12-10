@@ -79,9 +79,11 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument(
         "--type",
         dest="kind",
-        choices=["feature", "fix", "chore"],
+        choices=["feature", "fix", "chore", "planning"],
         default="feature",
-        help="the declared kind of work — the branch prefix (default feature)",
+        help="the declared kind of work — the branch prefix (default feature); "
+        "planning marks a card whose work IS the registration: its registry "
+        "ride's merge closes it (task tooling/88)",
     )
 
     p = sub.add_parser(

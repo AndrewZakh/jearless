@@ -62,6 +62,33 @@ def task_trailer(body: str) -> tuple[str, int] | None:
     return None
 
 
+def worked_rides(cwd: Path, cfg: config.Config, refs: list[str]) -> set[tuple[str, int]]:
+    """The keys whose live work branch declares kind ``planning`` (task
+    tooling/88): the human said the work IS the registration — a planning
+    card's deliverable is the carve, and it ships through the registry
+    ride. For such keys a merged registry ride is a first-arrival delivery,
+    not the bookkeeping tooling/77 keeps silent for everyone else. The
+    remote is guessed from the refs (``origin/main`` -> ``origin``) and the
+    scan is best effort: unreachable remotes yield nothing — the view
+    degrades to today's tooling/77 silence, never lies the other way."""
+    remotes: list[str] = ["origin"]
+    for ref in refs:
+        if "/" in ref:
+            remotes.insert(0, ref.split("/", 1)[0])
+    out: set[tuple[str, int]] = set()
+    for remote in dict.fromkeys(remotes):
+        try:
+            names = gitwrap.remote_heads(cwd, remote)
+        except gitwrap.GitError:
+            continue  # a tag, not a remote — or unreachable: best effort
+        for name in names:
+            m = cfg.match_branch(name)
+            if m and m.group("type") == "planning":
+                out.add((m.group("project"), int(m.group("num"))))
+        return out
+    return out
+
+
 @dataclass(frozen=True)
 class TaskView:
     task: registry.Task
@@ -103,6 +130,9 @@ def compute(
     # trunk + every family branch (task tooling/67)
     refs_to_walk = cfg.integration_refs(cwd, remote)
     known = {(t.project, t.id) for t in reg.all()}
+    # the worked rides (task tooling/88): the keys whose work branch declared
+    # planning — for them the registration ride IS the delivery
+    worked = worked_rides(cwd, cfg, refs_to_walk)
     for ref in refs_to_walk:
         try:
             merges = gitwrap.lines(["log", ref, "--merges", "--format=%H%x1f%s"], cwd)
@@ -115,7 +145,10 @@ def compute(
                 continue
             m = cfg.match_branch(branch)
             if m and m.group("type") == "registry":
-                continue  # a registration is not a delivery (task tooling/77)
+                key = (m.group("project"), int(m.group("num")))
+                if key not in worked:
+                    continue  # a registration is not a delivery (task tooling/77)
+                # task tooling/88: a worked ride — the carve was the work
             if m:
                 done.setdefault((m.group("project"), int(m.group("num"))), set()).add(sha)
 
@@ -201,8 +234,22 @@ def compute(
             tv = TaskView(task, REJECTED)
         elif key in done:
             # done overrides stale branches — but a branch forked at-or-after
-            # the done-merge reopens the task (rework under way, tooling/26)
-            reopened = next((b for b in branches if _reopened(b, done[key])), None)
+            # the done-merge reopens the task (rework under way, tooling/26).
+            # A planning-kind branch never reopens (task tooling/88): it
+            # exists only to claim the card, and its fork point IS the ride
+            # merge — the delivery it declares by construction.
+            reopened = next(
+                (
+                    b
+                    for b in branches
+                    if not (
+                        (pm := cfg.match_branch(b))
+                        and pm.group("type") == "planning"
+                    )
+                    and _reopened(b, done[key])
+                ),
+                None,
+            )
             tv = TaskView(task, IN_PROGRESS, reopened) if reopened else TaskView(task, DONE)
         elif branches:
             tv = TaskView(task, IN_PROGRESS, branches[0])
