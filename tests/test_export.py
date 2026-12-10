@@ -185,3 +185,46 @@ def test_csv_formula_injection_neutralized(repo, capsys):
     rows = [r for r in csv.reader(io.StringIO(out, newline="")) if r and r and r[0] == "p"]
     assert rows[0][2].startswith("'")  # the guard prefix
     assert rows[0][2].lstrip("'").startswith("=cmd")  # the content survives, guarded
+
+
+def test_export_md_sections_and_verbatim_descriptions(repo, capsys):
+    """task tooling/91: the human projection — a section per task, the
+    md-lite description carried VERBATIM (the manifest: the tool never
+    sanitizes markdown; the renderer of the file owns that), the machine
+    columns staying in csv/json."""
+    (repo / ".jearless" / "tasks.yml").write_text(
+        REGISTRY
+        + '  q:\n    - id: 1\n      summary: "=cmd hostile and a # heading"\n',
+        encoding="utf-8",
+    )
+    gitwrap.run(["add", ".jearless"], repo)
+    gitwrap.run(["commit", "-q", "-m", "a hostile q"], repo)
+    gitwrap.run(["push", "-q", "origin", "main"], repo)
+    assert export_mod.run(repo, fmt="md") == 0
+    out = capsys.readouterr().out
+
+    assert out.startswith("# jearless — the registry join")
+    assert "VERBATIM" in out  # the carrier contract, loud in the file itself
+    assert "4 task(s)" in out
+    # one section per task, registry order
+    assert out.index("## p/1 —") < out.index("## p/2 —") < out.index("## p/3 —") < out.index("## q/1 —")
+    # the multiline description rides whole, byte for byte
+    assert "A multiline story:\nline two, with a \"quote\" and a comma." in out
+    # the dialect discipline is documented, not enforced: the hostile line
+    # passes through as-is (a leading = and a heading line too)
+    assert "## q/1 — " in out
+    assert "=cmd hostile and a # heading" in out
+    # machine columns stay out of the human document
+    assert "in_period" not in out and "pr_created_at" not in out
+    # facts that exist render; facts that don't, don't
+    assert "- state: available" in out
+    assert "points: 2" in out
+    assert "depends on: p/2" in out
+
+
+def test_export_md_boundaries_and_undelivered_ride_along(repo, capsys):
+    """the same boundary machinery as csv: undelivered tasks always render,
+    the delivered ones carry their merge date."""
+    assert export_mod.run(repo, fmt="md", from_boundary="2026-01-01") == 0
+    out = capsys.readouterr().out
+    assert "## p/3 — still open" in out  # undelivered: rides along

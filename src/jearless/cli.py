@@ -188,9 +188,9 @@ def build_parser() -> argparse.ArgumentParser:
 
     p = sub.add_parser(
         "export",
-        help="the whole join as flat rows — CSV for spreadsheets, JSON for integrations (task tooling/68)",
+        help="the whole join as flat rows — CSV for spreadsheets, JSON for integrations, MD for humans (task tooling/68)",
     )
-    p.add_argument("--format", choices=["csv", "json"], default="csv")
+    p.add_argument("--format", choices=["csv", "json", "md"], default="csv")
     p.add_argument(
         "--from",
         dest="from_boundary",
