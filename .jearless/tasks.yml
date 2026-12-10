@@ -453,6 +453,15 @@ tasks:
         ones — skip it by content (the tooling/78 rule), robust to squash merges
         where ancestry lies'
       story_points: 3
+    - id: 97
+      summary: 'add on a trunk behind the remote judges locally — the merged
+        registry branch is joined again (the #93 symptom through the stale-local-base
+        hole, reproduced 2026-12-10), a fresh ride is cut from stale history,
+        and an id the remote trunk already carries is reused; fetch first and
+        judge against origin/<trunk>: the merged check, the id floor and the
+        ride base all read the remote trunk, with a loud warning naming how
+        many commits the local trunk is behind (issue #96)'
+      story_points: 3
   avh:
     - id: 1
       summary: "Branch class matches several remote branches — resolution warns
