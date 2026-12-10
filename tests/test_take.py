@@ -174,3 +174,97 @@ def test_take_custom_pattern_with_slug_slot(work):
     branch = take_mod.take(clone, "tooling", 2)
     assert branch == "tasks/feature/tooling/2-claim-a-task-with-a-single-push"
     assert branch in gitwrap.remote_heads(clone)
+
+
+def _worked_ride_scenario(work, monkeypatch, kind):
+    """The common flow of the tooling/88 tests: register a planning task
+    (the ride), merge its ride PR by hand, then take the card with the
+    given kind. Returns the clone after the take."""
+    import conftest as conftest_helpers
+    from jearless import add as add_mod
+    from jearless import config as config_mod
+    from jearless import forge as forge_module
+    from jearless import state as state_mod
+
+    _bare, clone = work
+    monkeypatch.setattr(forge_module, "add_ride", conftest_helpers.real_add_ride)
+    assert add_mod.add(clone, "planning", "sprint 3 planning", points=3, yes=True) == 1
+    gitwrap.run(["checkout", "-q", "main"], clone)
+    gitwrap.run(
+        ["merge", "-q", "--no-ff", "registry/planning/1", "-m", "Merge branch 'registry/planning/1'"],
+        clone,
+    )
+    gitwrap.run(["push", "-q", "origin", "main"], clone)
+
+    # before the take: registration is not delivery (task tooling/77)
+    view = state_mod.compute(clone, config_mod.load(clone), registry.load(clone), "origin")
+    taken = next(tv for tv in view.tasks if tv.task.project == "planning")
+    assert taken.state == "available"
+
+    take_mod.take(clone, "planning", 1, kind=kind)
+    return clone
+
+
+def test_worked_ride_closes_a_planning_card(work, monkeypatch):
+    """task tooling/88: a card taken with kind=planning declares the carve
+    as its work — the registry ride's merge is the delivery, and the view
+    reads done without any invented close-merge."""
+    from jearless import config as config_mod
+    from jearless import state as state_mod
+
+    clone = _worked_ride_scenario(work, monkeypatch, kind="planning")
+    view = state_mod.compute(clone, config_mod.load(clone), registry.load(clone), "origin")
+    taken = next(tv for tv in view.tasks if tv.task.project == "planning")
+    assert taken.state == "done"
+
+
+def test_chore_take_keeps_the_ride_bookkeeping(work, monkeypatch):
+    """task tooling/77 stands for everyone else: a chore take means the work
+    is ahead — the merged ride stays silent and the card is in_progress."""
+    from jearless import config as config_mod
+    from jearless import state as state_mod
+
+    clone = _worked_ride_scenario(work, monkeypatch, kind="chore")
+    view = state_mod.compute(clone, config_mod.load(clone), registry.load(clone), "origin")
+    taken = next(tv for tv in view.tasks if tv.task.project == "planning")
+    assert taken.state == "in_progress"
+    assert taken.branch == "chore/planning/1-sprint-3-planning"
+
+
+def test_changelog_lands_a_worked_ride(work, monkeypatch):
+    """task tooling/88: the worked ride attributes under its own kind's
+    section; before the take the same ride is silent bookkeeping
+    (tooling/77) — the declaration flips the meaning, nothing else."""
+    import conftest as conftest_helpers
+    from jearless import add as add_mod
+    from jearless import changelog as changelog_mod
+    from jearless import config as config_mod
+    from jearless import forge as forge_module
+
+    _bare, clone = work
+    monkeypatch.setattr(forge_module, "add_ride", conftest_helpers.real_add_ride)
+    assert add_mod.add(clone, "planning", "sprint 3 planning", points=3, yes=True) == 1
+    gitwrap.run(["checkout", "-q", "main"], clone)
+    gitwrap.run(
+        ["merge", "-q", "--no-ff", "registry/planning/1", "-m", "Merge branch 'registry/planning/1'"],
+        clone,
+    )
+    gitwrap.run(["push", "-q", "origin", "main"], clone)
+    cfg = config_mod.load(clone)
+    reg = registry.load(clone)
+    sections, _s, _r = changelog_mod._entries_from_history(clone, cfg, reg, ["origin/main"], None)
+    assert "planning" not in sections  # a plain registration: silent
+    take_mod.take(clone, "planning", 1, kind="planning")
+    sections, _s, _r = changelog_mod._entries_from_history(clone, cfg, reg, ["origin/main"], None)
+    assert any(k == ("planning", 1) for k, _line in sections.get("planning", []))
+
+
+def test_log_shows_the_registry_ride(work, monkeypatch, capsys):
+    """task tooling/88: the journal sees the ride branch — live or merged —
+    for the card whose work it carried."""
+    from jearless import log as log_mod
+
+    clone = _worked_ride_scenario(work, monkeypatch, kind="planning")
+    assert log_mod.run(clone, "planning", 1) == 0
+    out = capsys.readouterr().out
+    assert "registry/planning/1" in out
