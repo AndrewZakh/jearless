@@ -20,10 +20,14 @@ def test_defaults_without_file(tmp_path: Path):
 
 
 def test_custom_config_overrides(tmp_path: Path):
-    # literal string (single quotes): TOML does not require escaping \d
+    # literal string (single quotes): TOML does not require escaping \d.
+    # task tooling/90: the raw pattern overrides the MATCH side, and the
+    # work_pattern template must render names the pattern accepts — the
+    # load refuses the old footgun where take bred invisible branches.
     toml_text = (
         "[branch]\n"
         r"pattern = '^(?P<type>feat)/(?P<project>[a-z]+)/(?P<num>\d+)$'" + "\n"
+        r"work_pattern = 'feat/{project}/{num}'" + "\n"
         "\n"
         "[changelog.sections]\n"
         'feat = "New features"\n'
@@ -32,8 +36,19 @@ def test_custom_config_overrides(tmp_path: Path):
     cfg = config.load(tmp_path)
     assert cfg.match_branch("feat/door/1") is not None
     assert cfg.match_branch("feature/door/1") is None
+    assert cfg.work_pattern == "feat/{project}/{num}"
     assert cfg.sections["feat"] == "New features"
     assert cfg.sections["feature"] == "Added"  # defaults are not wiped
+
+
+def test_work_pattern_without_compatible_override_rejected(tmp_path: Path):
+    """task tooling/90: the take side would render 'feature/p/1-s' — a name
+    the configured match pattern never accepts. The load refuses loudly:
+    invisible branches are the tooling/90 sin this exists to prevent."""
+    toml_text = "[branch]\n" + r"pattern = '^(?P<type>feat)/(?P<project>[a-z]+)/(?P<num>\d+)$'" + "\n"
+    (tmp_path / ".jearless.toml").write_text(toml_text, encoding="utf-8")
+    with pytest.raises(ConfigError, match="invisible to the join"):
+        config.load(tmp_path)
 
 
 def test_broken_pattern_rejected(tmp_path: Path):

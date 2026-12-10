@@ -85,7 +85,16 @@ def take(cwd: Path, project: str, num: int, remote: str = "origin", kind: str = 
                 print(f"warning: {project}/{num} is blocked by {dep_p}/{dep_n} ({dep_state})",
                       file=sys.stderr)
 
-    branch = f"{kind}/{project}/{num}-{slug.slugify(task.summary)}"
+    # the branch name renders from the configured convention (task
+    # tooling/90): the template is the one source of truth for both the
+    # take side and the join that reads the names back
+    branch = config.render_work_pattern(
+        cfg.work_pattern,
+        kind=kind,
+        project=project,
+        num=num,
+        slug=slug.slugify(task.summary),
+    )
     previous = gitwrap.out(["symbolic-ref", "--short", "HEAD"], cwd)
     try:
         gitwrap.run(["checkout", "--quiet", "-b", branch, base], cwd)
