@@ -201,6 +201,51 @@ def _mark_in_period(rows: list[dict], bounds) -> None:
             row["in_period"] = True
 
 
+def _md(rows: list[dict]) -> str:
+    """The human projection of the same rows (task tooling/91): a section
+    per task, the md-lite description verbatim under it. The machine
+    columns (in_period, the pr times) stay in csv/json — the document
+    carries what a human reads."""
+    out = [
+        "# jearless — the registry join",
+        "",
+        (
+            "<!--"
+            " The descriptions below are carried VERBATIM (the manifest: the tool"
+            " never sanitizes markdown) — the renderer of this file owns html"
+            " sanitization. Descriptions follow the md-lite dialect: paragraphs,"
+            " lists, inline code, links — heading lines are not in the dialect."
+        ),
+        "-->",
+        "",
+        f"{len(rows)} task(s)",
+        "",
+    ]
+    for row in rows:
+        out.append(f"## {row['project']}/{row['id']} — {row['summary']}")
+        out.append("")
+        facts = [f"state: {row['state']}"]
+        if row["story_points"] is not None:
+            facts.append(f"points: {row['story_points']}")
+        if row["depends_on"]:
+            facts.append(f"depends on: {row['depends_on'].replace('; ', ', ')}")
+        if row["rejected"]:
+            facts.append(f"REJECTED: {row['rejected']}")
+        if row["archived"] == "true":
+            facts.append("archived")
+        if row["branch"]:
+            facts.append(f"branch: {row['branch']}")
+        for label, key in (("created", "created_at"), ("taken", "taken_at"), ("merged", "merged_at")):
+            if row[key]:
+                facts.append(f"{label}: {row[key]}")
+        out.extend(f"- {fact}" for fact in facts)
+        if row["description"]:
+            out.append("")
+            out.append(row["description"])
+        out.append("")
+    return "\n".join(out)
+
+
 def run(
     cwd: Path,
     fmt: str = "csv",
@@ -209,8 +254,8 @@ def run(
     output: str | None = None,
     remote: str = "origin",
 ) -> int:
-    if fmt not in ("csv", "json"):
-        raise JearlessError(f"format must be csv or json (got '{fmt}')")
+    if fmt not in ("csv", "json", "md"):
+        raise JearlessError(f"format must be csv, json or md (got '{fmt}')")
     cfg = config.load(cwd)
     try:
         gitwrap.run(["fetch", "--quiet", "--prune", remote], cwd)
@@ -246,6 +291,8 @@ def run(
                 flat.append(value)
             writer.writerow(flat)
         text = buf.getvalue()
+    elif fmt == "md":
+        text = _md(rows)
     else:
         text = json.dumps(rows, indent=2, ensure_ascii=False) + "\n"
 
