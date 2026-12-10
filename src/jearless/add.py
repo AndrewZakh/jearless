@@ -157,6 +157,7 @@ def add(
     remote: str = "origin",
     yes: bool = False,
     depends: list[str] | None = None,
+    description: str | None = None,
 ) -> int:
     if not PROJECT_RE.match(project):
         raise JearlessError("project names are [a-z0-9_]: they live in branch names")
@@ -196,6 +197,12 @@ def add(
     path = reg.path  # the resolved home (or the .jearless birth path)
     path.parent.mkdir(parents=True, exist_ok=True)  # the .jearless birth
     entry: dict = {"id": next_id, "summary": summary}
+    if description:
+        # tooling/89: the md-lite body rides at birth — the estimation
+        # discipline lets it grow later through `jear describe`
+        entry["description"] = registry.as_description(
+            registry.normalize_description(description)
+        )
     if deps:
         entry["depends_on"] = [
             dep[1] if dep[0] == project else f"{dep[0]}/{dep[1]}" for dep in deps

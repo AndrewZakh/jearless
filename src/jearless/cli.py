@@ -14,6 +14,7 @@ from jearless import archive as archive_mod
 from jearless import board as board_mod
 from jearless import burndown as burndown_mod
 from jearless import changelog as changelog_mod
+from jearless import describe as describe_mod
 from jearless import doctor as doctor_mod
 from jearless import events as events_mod
 from jearless import export as export_mod
@@ -52,6 +53,24 @@ def build_parser() -> argparse.ArgumentParser:
         default=None,
         metavar="TASK",
         help="link to an existing task: number or project/number (repeatable)",
+    )
+    p.add_argument(
+        "--description",
+        default=None,
+        help="the md-lite body at birth; grow it later with `jear describe`",
+    )
+
+    p = sub.add_parser(
+        "describe",
+        help="set or replace a task's markdown description (task tooling/89)",
+    )
+    p.add_argument("project", help="project key, e.g. tooling")
+    p.add_argument("id", type=int, help="task id")
+    p.add_argument(
+        "--file",
+        default=None,
+        metavar="PATH",
+        help="the md-lite source: a file path, or - for stdin",
     )
 
     p = sub.add_parser("take", help="take a task: branch + push (Phase 1)")
@@ -202,8 +221,18 @@ def main(argv: list[str] | None = None) -> int:
     cwd = Path.cwd()
     try:
         if args.command == "add":
-            add_mod.add(cwd, args.project, args.summary, args.points, yes=args.yes, depends=args.depends)
+            add_mod.add(
+                cwd,
+                args.project,
+                args.summary,
+                args.points,
+                yes=args.yes,
+                depends=args.depends,
+                description=args.description,
+            )
             return 0
+        if args.command == "describe":
+            return describe_mod.describe(cwd, args.project, args.id, file=args.file)
         if args.command == "graph":
             print(graph_mod.render(cwd), end="")
             return 0
