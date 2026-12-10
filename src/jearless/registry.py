@@ -8,6 +8,7 @@ from pathlib import Path
 
 from ruamel.yaml import YAML
 from ruamel.yaml.error import YAMLError
+from ruamel.yaml.scalarstring import LiteralScalarString
 
 from jearless.config import HOMEDIR
 from jearless.errors import JearlessError
@@ -258,6 +259,26 @@ def writer() -> YAML:
     yaml.indent(mapping=2, sequence=4, offset=2)
     yaml.width = WRITER_WIDTH
     return yaml
+
+
+def normalize_description(text: str) -> str:
+    """The md-lite normalization (task tooling/89): the outer whitespace and
+    every line's trailing whitespace go. Hard breaks are not in the dialect
+    (paragraphs, lists, inline code, links — the manifest's md-lite), and a
+    pre-cleaned body is the only way the house dump's fold-trim (tooling/86)
+    can never eat description content: what the trim would strip is already
+    gone at write time, by the author's own pen."""
+    return "\n".join(line.rstrip() for line in text.strip().splitlines()).strip()
+
+
+def as_description(text: str) -> str | LiteralScalarString:
+    """The description dressed for the house emitter (task tooling/89): a
+    multiline body becomes a literal block — md reads as md, never as a
+    quoted one-liner of \\n escapes. A single-line body stays a plain
+    scalar like every other fact."""
+    if "\n" in text:
+        return LiteralScalarString(text)
+    return text
 
 
 def dump_emitted(yaml: YAML, data: object, path: Path, header: str = "") -> None:
