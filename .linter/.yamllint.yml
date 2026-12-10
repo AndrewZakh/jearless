@@ -7,9 +7,7 @@ extends: default
 
 ignore:
   - '.jearless/archive_*.yml' # frozen at release — the past is not reflowed
-  - '.linter/'
-  - '.yamllint.yml'
-  - '.markdownlint.yaml'
+  - '.linter/' # the configs home: the lint configs are not lint targets
 
 rules:
   comments-indentation: disable # don't bother me with this rule

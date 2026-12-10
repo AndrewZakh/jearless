@@ -462,6 +462,14 @@ tasks:
         ride base all read the remote trunk, with a loud warning naming how
         many commits the local trunk is behind (issue #96)'
       story_points: 3
+    - id: 98
+      summary: the configs single home — the root .yamllint.yml was a
+        stale duplicate (the hook already reads .linter/.yamllint.yml) and
+        the root .markdownlint.yaml only fed cli2's cwd discovery; both
+        live in .linter/ now, the markdownlint-cli2 hook passes --config,
+        the moot ignore entries cleaned — the house configs travel as one
+        .linter/ directory
+      story_points: 1
   avh:
     - id: 1
       summary: "Branch class matches several remote branches — resolution warns

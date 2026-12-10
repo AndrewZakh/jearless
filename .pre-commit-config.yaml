@@ -18,6 +18,7 @@ repos:
     rev: d4df4cec471ce155946474590d7b95920f623ccb # v0.24.2
     hooks:
       - id: markdownlint-cli2
+        args: [--config, .linter/.markdownlint.yaml]
         # the generated slice is not docs: the changelog and the release
         # reports are frozen artifacts written by the release step (the
         # docs-review rule names them out of scope)
