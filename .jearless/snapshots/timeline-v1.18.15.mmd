@@ -1,0 +1,102 @@
+%%{init: {"themeCSS": "svg{background-color:#0d1117} text{fill:#e6edf3} .section0,.section1,.section2,.section3{fill:transparent} .task,.rect{fill:#58a6ff;stroke:#1f6feb} .grid .tick line{stroke:#30363d} .grid path{stroke:#30363d}"}}%%
+gantt
+    title jearless — snapshot v1.18.15
+    dateFormat YYYY-MM-DDTHH:mm:ss
+    axisFormat %d.%m %H:%M
+%% visibility floor: 1 day, 0:08:36.060000 per bar (93 bar(s) stretched) — exact times live in git
+    section planning
+    sprint 12 planning — the backlog into the commitment  MD lite (tooling/89)  MD export (tooling/91  after 89)  the custom branch convention (tooling/90)  the deps validation (tooling/92); scrub the estimates  order the plan :planning_1_chore, 2026-12-08T16:28:46, 2026-12-09T16:37:22
+    section tooling
+    take — claim a task with a single push :tooling_2, 2026-11-06T20:14:45, 2026-11-07T20:23:21
+    add — append a task to the registry :tooling_1, 2026-11-06T20:16:11, 2026-11-07T20:24:47
+    sprint — a join of three sources :tooling_3, 2026-11-06T20:18:06, 2026-11-07T20:26:42
+    changelog — a generator over merge commits :tooling_4, 2026-11-06T20:34:25, 2026-11-07T20:43:01
+    doctor — the visible hole :tooling_5, 2026-11-06T20:35:40, 2026-11-07T20:44:16
+    timeline — live and snapshot :tooling_6, 2026-11-06T20:44:07, 2026-11-07T20:52:43
+    retro — plan versus actual :tooling_7, 2026-11-06T20:45:03, 2026-11-07T20:53:39
+    release step — tag  changelog and timeline snapshot in one move :tooling_9, 2026-11-06T21:36:41, 2026-11-07T21:45:17
+    add — duplicate guard  keyword-overlap warning and confirmation :tooling_10, 2026-11-07T06:57:24, 2026-11-08T07:06:00
+    graph — the dependency view  task links and a mermaid flowchart :tooling_12, 2026-11-14T11:48:59, 2026-11-15T11:57:35
+    sprint — markdown dashboard  --write with default path :tooling_13, 2026-11-14T12:09:19, 2026-11-15T12:17:55
+    double-merge resilience — the same branch merged twice after a restore :tooling_11, 2026-11-14T12:26:23, 2026-11-15T12:34:59
+    sprint dashboard on every MR — a GitHub Action posting a sticky PR comment :tooling_14, 2026-11-14T12:41:18, 2026-11-15T12:49:54
+    archive — moving done tasks out :tooling_8, 2026-11-14T13:11:57, 2026-11-15T13:20:33
+    housekeeping — all artifacts under .jearless/ (registry move  resolution order) :tooling_15, 2026-11-14T20:48:11, 2026-11-15T20:56:47
+    planning — the sprint plan contract  plan/sprint_N.yml :tooling_16, 2026-11-14T21:00:10, 2026-11-15T21:08:46
+    report — the release-time PM snapshot (velocity  cycle time  rework) :tooling_17, 2026-11-14T21:13:50, 2026-11-15T21:22:26
+    RAG — the red-yellow-green view over plan x state  on demand :tooling_18, 2026-11-14T21:25:37, 2026-11-15T21:34:13
+    take — typed branches  --type fix|chore|feature (default feature) :tooling_19, 2026-11-15T05:27:02, 2026-11-16T05:35:38
+    retro — join plan/sprint_N.yml instead of the authored md gantt (unification tail) :tooling_20, 2026-11-15T06:01:49, 2026-11-16T06:10:25
+    logo — vector redraw of the mascot :tooling_24, 2026-11-16T20:11:26, 2026-11-20T09:59:46
+    registry race — test two concurrent adds and document the resolution flow :tooling_21, 2026-11-16T20:24:21, 2026-11-17T20:32:57
+    mailmap — normalize author identity for attribution (%aN) :tooling_22, 2026-11-16T20:32:06, 2026-11-17T20:40:42
+    release checklist — publish to PyPI after jear release :tooling_23, 2026-11-16T20:39:09, 2026-11-17T20:47:45
+    ci — a test gate workflow  pytest and ruff on pull requests :tooling_28, 2026-11-17T00:04:28, 2026-11-18T00:13:04
+    doctor_ignore — the scar ledger for accepted holes :tooling_31, 2026-11-17T00:18:00, 2026-11-18T00:26:36
+    windows — reconcile the OS-Independent claim with the tzset conftest :tooling_29, 2026-11-17T04:48:20, 2026-11-18T04:56:56
+    board — the kanban view over the canonical states :tooling_25, 2026-11-17T04:59:31, 2026-11-18T05:08:07
+    retake — reopening done tasks with a declared kind :tooling_26, 2026-11-17T05:42:29, 2026-11-18T05:51:05
+    burndown — sprint burn-down and velocity trend via xychart :tooling_27, 2026-11-17T06:44:46, 2026-11-18T06:53:22
+    docs — storefront restructure  manifest  contributing  examples  horizons :tooling_30, 2026-11-17T07:15:40, 2026-11-18T07:24:16
+    integration_ref — the GitFlow mode for done-detection and live views :tooling_32, 2026-11-18T01:41:50, 2026-11-19T01:50:26
+    trunk_ref and integration_ref templates — master and release-sN support :tooling_33, 2026-11-18T02:10:14, 2026-11-19T02:18:50
+    find — search across the eternal registry :tooling_35, 2026-11-18T23:24:42, 2026-11-19T23:33:18
+    rejected — the fourth derived state and the reject command :tooling_38, 2026-11-19T05:06:17, 2026-11-20T05:14:53
+    storefront polish — plan  EngineerOps in English  cookbook rename :tooling_39, 2026-11-19T07:42:50, 2026-11-20T07:51:26
+    doctor acknowledge — the ledger UX command :tooling_36, 2026-11-19T12:42:10, 2026-11-20T12:50:46
+    housekeeping pack — doctor in the CI gate  xcf ignored  take blocked-warning :tooling_37, 2026-11-19T12:43:59, 2026-11-20T12:52:35
+    archive-aware identity — take and sprint over the union :tooling_40, 2026-11-20T08:58:15, 2026-11-21T09:06:51
+    duplicate keys — the loader refuses project/id collisions :tooling_41, 2026-11-20T09:02:06, 2026-11-21T09:10:42
+    retro sprint window — birth(N) to birth(N+1) :tooling_42, 2026-11-20T09:29:44, 2026-11-21T09:38:20
+    honest metrics — fix share  return rate  backlog growth :tooling_43, 2026-11-20T09:38:45, 2026-11-21T09:47:21
+    docs pack — the review round :tooling_44, 2026-11-20T09:41:55, 2026-11-21T09:50:31
+    next-ID allocation over the union — add collides with archived ids :tooling_46, 2026-11-20T10:17:20, 2026-11-21T10:25:56
+    report first-arrival by history order — the fix merges first  the swap :tooling_47, 2026-11-20T10:40:40, 2026-11-21T10:49:16
+    sprint-scoped CI dashboards — GitLab analog and examples :tooling_50, 2026-11-20T10:50:47, 2026-11-21T10:59:23
+    sprint-scoped CI dashboards — GitLab analog and examples :tooling_50_fix, 2026-11-20T11:12:20, 2026-11-21T11:20:56
+    retro plan stamp — name the version actually read :tooling_48, 2026-11-20T12:08:40, 2026-11-21T12:17:16
+    local polish — pre-commit dup check  README take wording  tag recovery :tooling_49, 2026-11-20T12:17:49, 2026-11-21T12:26:25
+    release two-phase — the artifacts ride a PR :tooling_51, 2026-11-20T16:14:34, 2026-11-21T16:23:10
+    registry mutations ride PRs — add  reject  archive :tooling_52, 2026-11-20T16:31:41, 2026-11-21T16:40:17
+    auto-PR via the forge API — labels on  self-opening :tooling_53, 2026-11-20T17:11:16, 2026-11-21T17:19:52
+    the constitution amendment — PR-only main  the 1.0 ceremony :tooling_54, 2026-11-20T17:30:59, 2026-11-21T17:39:35
+    reporter scaffold — Points-in-time and review latency :tooling_56, 2026-11-24T18:44:18, 2026-11-25T18:52:54
+    rhythm — commit-hour maps and assignment hints :tooling_57, 2026-11-24T19:06:42, 2026-11-25T19:15:18
+    jear prune and jear message — the lifecycle and trailer commands :tooling_58, 2026-11-25T00:54:57, 2026-11-26T01:03:33
+    authorship diagram — lines by author  volume not value :tooling_59, 2026-11-25T01:02:40, 2026-11-26T01:11:16
+    merge semantics matrix — documented and edge-tested :tooling_60_fix, 2026-11-25T01:16:30, 2026-11-26T01:25:06
+    manifest  unglue the GitFlow promotion sentence :tooling_55, 2026-11-25T04:07:20, 2026-11-26T04:15:56
+    GitFlow edge verification — partial promotion and re-integration :tooling_61, 2026-11-25T04:27:01, 2026-11-26T04:35:37
+    sprint-{n}  follow the integration branch that exists :tooling_66, 2026-11-25T05:50:05, 2026-11-26T05:58:41
+    export — task data as CSV and JSON :tooling_68, 2026-11-27T23:09:51, 2026-11-28T23:18:27
+    family docs pack — the pattern and the proposal framing :tooling_62, 2026-11-27T23:31:50, 2026-11-28T23:40:26
+    batch registry edits — one ride for N adds :tooling_63, 2026-11-27T23:54:54, 2026-11-29T00:03:30
+    ride branches — registry/<project>/<num>  the join must read them :tooling_69, 2026-11-28T05:39:58, 2026-11-29T05:48:34
+    validation hardening — the contract holds at the trust boundary :tooling_70_fix, 2026-11-28T11:10:43, 2026-11-29T11:19:19
+    polish pack — the hostile review's small findings :tooling_71_chore, 2026-11-28T11:16:00, 2026-11-29T11:24:36
+    CSV formula injection — neutralize in export :tooling_72_fix, 2026-11-28T11:20:10, 2026-11-29T11:28:46
+    trailer attribution — changelog and doctor attribute commits via Task  trailers :tooling_64, 2026-11-28T11:48:12, 2026-11-29T11:56:48
+    sprint-{n}  see every unpromoted sprint branch :tooling_67, 2026-11-28T13:35:51, 2026-11-29T13:44:27
+    events — the lifecycle as a versioned JSON stream :tooling_73, 2026-11-28T14:15:21, 2026-11-29T14:23:57
+    trailers in the state join — the board sees trailer-declared deliveries :tooling_74_fix, 2026-11-28T14:52:38, 2026-11-29T15:01:14
+    the id allocator reads the ride branch's name where its content grew (the 69/63 blind spot) :tooling_78_fix, 2026-11-28T15:18:12, 2026-11-29T15:26:48
+    the join does not credit bookkeeping rides as delivery :tooling_77_fix, 2026-11-28T15:47:52, 2026-11-29T15:56:28
+    the ride race loser gets honest directions — push-rejected vs push-failed :tooling_75_fix, 2026-12-01T09:07:27, 2026-12-02T09:16:03
+    trusted publishing — the release ships from CI  no local token :tooling_79_chore, 2026-12-01T09:23:55, 2026-12-02T09:32:31
+    sprint --write — the default writes into the tree the constitution keeps clean :tooling_76_fix, 2026-12-01T09:28:06, 2026-12-02T09:36:42
+    the manifest's estimation discipline + descriptions to the PR bodies :tooling_80_chore, 2026-12-01T09:36:06, 2026-12-02T09:44:42
+    jear writes wrapped YAML — the 80-column rule :tooling_83_fix, 2026-12-01T09:41:08, 2026-12-02T09:49:44
+    the README landing — tagline  key features  real graphs  the CSV example :tooling_81, 2026-12-01T09:48:58, 2026-12-02T09:57:34
+    linters in pre-commit — yamllint and markdownlint  the configs home :tooling_82_chore, 2026-12-01T10:56:26, 2026-12-02T11:05:02
+    the house emitter leaves trailing spaces on folded lines — yamllint and the whitespace fixers refuse every registry ride commit (hit live on tooling/84 registration); trim the fold tail in one dump helper :tooling_86_fix, 2026-12-04T11:27:14, 2026-12-05T11:35:50
+    add writes the registry entry twice when the ride commit fails — the checkout back to main carries the staged entry and the direct-path fallback appends it again; restore the registry on ride failure and make apply_entry idempotent :tooling_84_fix, 2026-12-04T11:37:44, 2026-12-05T11:46:20
+    duplicate guard declines silently for scripts — one greppable outcome line on stderr (ADDED / NOT ADDED) and a clean decline on EOF or Ctrl-C at the confirm prompt :tooling_85_fix, 2026-12-04T11:41:50, 2026-12-05T11:50:26
+    the task insertion contract in the manifest — the five moments (id  ride  ride-merge  take  work-merge) and the seam rules (add stands on the trunk  take reads the trunk's registry  the ride is the transport and the human merges  the blind window) collected from the scattered decision history; the section lives at the manifest's top :tooling_87_chore, 2026-12-05T09:46:03, 2026-12-06T09:54:39
+    add prints the success line before the ride starts — a ride that cannot begin (a stale local registry branch blocks the checkout) still announces 'task added' with the entry nowhere (issue #85); print the receipt after the write is real  reset an empty stale local ride branch  refuse loudly when it carries unpushed commits :tooling_93_fix, 2026-12-08T16:16:26, 2026-12-09T16:25:02
+    add joins a registry branch whose PR is already merged — the entry lands on an outdated snapshot and never reaches the trunk  while the receipt claims an open pull request (issue #93); a registry branch whose entries all live on the trunk is closed history like the -rejected ones — skip it by content (the tooling/78 rule)  robust to squash merges where ancestry lies :tooling_96_fix, 2026-12-09T11:35:27, 2026-12-10T11:44:03
+    MD lite — the task description lives in tasks.yml  the field is already read (the CSV export  find) but nothing writes it; a write path for light markdown (paragraphs  lists  inline code) folded by the house emitter :tooling_89, 2026-12-10T05:59:00, 2026-12-11T06:07:36
+    MD export — the registry as a markdown file  one section per task  the md descriptions in the body; the CSV stays the machine format :tooling_91, 2026-12-10T06:23:41, 2026-12-11T06:32:17
+    custom branch convention — the work-branch pattern ({kind}/{project}/{num}/{slug}) configurable in .jearless.toml  today's kind/project/id-slug form as the default; the state join  doctor and changelog must match the same configured pattern — the branch name is the carrier (the tooling/67 {n} precedent) :tooling_90, 2026-12-10T06:52:28, 2026-12-11T07:01:04
+    a worked ride is a delivery — planning-type tasks close on their registry merge; log and branch search see registry rides :tooling_88, 2026-12-10T08:06:06, 2026-12-11T08:14:42
+    add on a trunk behind the remote judges locally — the merged registry branch is joined again (the #93 symptom through the stale-local-base hole  reproduced 2026-12-10)  a fresh ride is cut from stale history  and an id the remote trunk already carries is reused; fetch first and judge against origin/<trunk>  the merged check  the id floor and the ride base all read the remote trunk  with a loud warning naming how many commits the local trunk is behind (issue #96) :tooling_97_fix, 2026-12-10T08:12:07, 2026-12-11T08:20:43
+    the --depends validation reads the trunk registry only — an id riding an open registry branch is invisible to a same-burst --depends (hit live twice on 2026-12-08 while registering tooling/89-91); the validator reads open ride branches by content (the tooling/78 content-read rule) :tooling_92_fix, 2026-12-10T08:46:28, 2026-12-11T08:55:04
