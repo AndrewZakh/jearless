@@ -2,7 +2,7 @@ from pathlib import Path
 
 import pytest
 
-from jearless import gitwrap
+from jearless import gitwrap, registry
 from jearless import take as take_mod
 from jearless.errors import JearlessError
 
@@ -140,3 +140,37 @@ def test_take_warns_on_undone_dependency(work, capsys):
     assert branch == "feature/tooling/2-claim-a-task-with-a-single-push"
     err = capsys.readouterr().err
     assert "blocked by tooling/1 (available)" in err
+
+
+def test_take_renders_the_configured_work_pattern(work):
+    """task tooling/90: the branch name renders from the configured
+    convention, and the join reads the SAME pattern — the taken branch is
+    in_progress for the state view, not an orphan."""
+    from jearless import config as config_mod
+    from jearless import state as state_mod
+
+    _, clone = work
+    (clone / ".jearless.toml").write_text(
+        '[branch]\nwork_pattern = "{project}-{num}-{kind}"\n', encoding="utf-8"
+    )
+    branch = take_mod.take(clone, "tooling", 2, kind="fix")
+    assert branch == "tooling-2-fix"
+    assert branch in gitwrap.remote_heads(clone)
+
+    gitwrap.run(["fetch", "-q", "origin"], clone)
+    view = state_mod.compute(clone, config_mod.load(clone), registry.load(clone), "origin")
+    taken = next(tv for tv in view.tasks if tv.task.id == 2)
+    assert taken.state == "in_progress"  # the custom name IS the claim
+    assert taken.branch == branch
+
+
+def test_take_custom_pattern_with_slug_slot(work):
+    _, clone = work
+    # {kind} stays required: the branch prefix is the declared kind (the
+    # charter's one-carrier rule) — sections and rework-rate read it
+    (clone / ".jearless.toml").write_text(
+        '[branch]\nwork_pattern = "tasks/{kind}/{project}/{num}-{slug}"\n', encoding="utf-8"
+    )
+    branch = take_mod.take(clone, "tooling", 2)
+    assert branch == "tasks/feature/tooling/2-claim-a-task-with-a-single-push"
+    assert branch in gitwrap.remote_heads(clone)

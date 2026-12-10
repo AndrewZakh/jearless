@@ -15,6 +15,15 @@ DEFAULT_BRANCH_PATTERN = (
     r"^(?P<type>[a-z]+)/(?P<project>[a-z0-9_]+)/(?P<num>\d+)(?:-(?P<slug>[a-z0-9-]+))?$"
 )
 REQUIRED_GROUPS = ("type", "project", "num")
+
+# The work-branch template (task tooling/90): the friendly source of truth.
+# take renders names from it; the match regex derives from it unless the raw
+# `[branch] pattern` regex is set (the expert override). Slots: {kind},
+# {project}, {num}, {slug} — the leading char before {slug} becomes optional
+# in the derived regex, exactly like the default regex above reads history.
+DEFAULT_WORK_PATTERN = "{kind}/{project}/{num}-{slug}"
+WORK_SLOTS = ("kind", "project", "num", "slug")
+_SAMPLE_RENDER = {"kind": "feature", "project": "p", "num": "1", "slug": "s"}
 DEFAULT_SECTIONS = {"feature": "Added", "fix": "Fixed"}
 DEFAULT_LINE_TEMPLATE = "{project}-{num}: {summary}"
 DEFAULT_DUPLICATE_THRESHOLD = 0.6
@@ -36,6 +45,7 @@ class Config:
     rag_aging_days: int = DEFAULT_RAG_AGING_DAYS
     integration_ref: str = ""  # e.g. "release-s{n}" — GitFlow mode (task tooling/32); "" = trunk
     trunk_ref: str = DEFAULT_TRUNK_REF  # e.g. "master" (task tooling/33)
+    work_pattern: str = DEFAULT_WORK_PATTERN  # the work-branch template (task tooling/90)
 
     def match_branch(self, name: str) -> re.Match | None:
         return self.branch_pattern.match(name)
@@ -109,6 +119,70 @@ def _family_branches(cwd: Path, remote: str, pattern: str) -> list[tuple[int, st
     return sorted(family, reverse=True)
 
 
+def render_work_pattern(template: str, kind: str, project: str, num: int, slug: str = "") -> str:
+    """Render a branch name from the work template (task tooling/90).
+    Unknown slot names refuse at load; here the slots simply substitute."""
+    name = template
+    for slot, value in (
+        ("kind", kind),
+        ("project", project),
+        ("num", str(num)),
+        ("slug", slug),
+    ):
+        name = name.replace(f"{{{slot}}}", value)
+    return name
+
+
+def _compile_work_pattern(template: str) -> re.Pattern:
+    """Derive the match regex from the work template (task tooling/90):
+    literals escape, slots become the same named groups the raw regex
+    required. The literal char before {slug} joins the slug's group as
+    optional — history branches without a slug keep matching, which is
+    what the default raw regex above has always done. The special case
+    slices the RAW template text, never the escaped parts: re.escape('-')
+    is two characters and a blind [-1:] would orphan a backslash."""
+    if not isinstance(template, str) or not template:
+        raise ConfigError("[branch] work_pattern must be a non-empty template string")
+    unknown = sorted(set(re.findall(r"\{(\w+)\}", template)) - set(WORK_SLOTS))
+    if unknown:
+        raise ConfigError(f"[branch] work_pattern: unknown slot(s): {', '.join(unknown)}")
+    missing = [
+        s
+        for s in ("kind", "project", "num")  # the template slot names: kind -> the type group
+        if f"{{{s}}}" not in template
+    ]
+    if missing:
+        raise ConfigError(f"[branch] work_pattern misses slot(s): {', '.join(missing)}")
+
+    slot_patterns = {
+        "kind": r"(?P<type>[a-z]+)",
+        "project": r"(?P<project>[a-z0-9_]+)",
+        "num": r"(?P<num>\d+)",
+    }
+    tokens = re.split(r"(\{\w+\})", template)
+    parts: list[str] = []
+    for i, token in enumerate(tokens):
+        if not token:
+            continue
+        if token.startswith("{") and token.endswith("}"):
+            slot = token[1:-1]
+            if slot == "slug":
+                prev = tokens[i - 1] if i > 0 else ""
+                if prev and not prev.startswith("{"):
+                    # the joining literal char goes optional with the slug
+                    parts[-1] = re.escape(prev[:-1])
+                    parts.append(r"(?:")
+                    parts.append(re.escape(prev[-1]))
+                    parts.append(r"(?P<slug>.+))?")
+                else:
+                    parts.append(r"(?P<slug>.+)")
+            else:
+                parts.append(slot_patterns[slot])
+        else:
+            parts.append(re.escape(token))
+    return re.compile("^" + "".join(parts) + "$")
+
+
 def _compile_branch_pattern(pattern: str) -> re.Pattern:
     try:
         compiled = re.compile(pattern)
@@ -149,12 +223,31 @@ def load(cwd: Path) -> Config:
     if not isinstance(trunk_ref, str) or not re.fullmatch(r"[A-Za-z0-9/_.-]+", trunk_ref):
         raise ConfigError("[git] trunk_ref must be a branch-name string")
     sections = {**DEFAULT_SECTIONS, **changelog.get("sections", {})}
+    work_pattern = branch.get("work_pattern", DEFAULT_WORK_PATTERN)
+    if not isinstance(work_pattern, str):
+        raise ConfigError("[branch] work_pattern must be a template string")
+    raw_pattern = branch.get("pattern")
+    if raw_pattern is not None:
+        # the expert override: the match side stays the raw regex (today's
+        # behavior) — but the template must render names it accepts, or the
+        # take side would breed branches the join never sees (task tooling/90)
+        match_pattern = _compile_branch_pattern(raw_pattern)
+        sample = render_work_pattern(work_pattern, **_SAMPLE_RENDER)
+        if not match_pattern.match(sample):
+            raise ConfigError(
+                f"[branch] work_pattern renders '{sample}', which the configured"
+                " [branch] pattern never matches — the take side would breed"
+                " branches invisible to the join"
+            )
+    else:
+        match_pattern = _compile_work_pattern(work_pattern)
     return Config(
-        branch_pattern=_compile_branch_pattern(branch.get("pattern", DEFAULT_BRANCH_PATTERN)),
+        branch_pattern=match_pattern,
         sections=sections,
         line_template=changelog.get("line_template", DEFAULT_LINE_TEMPLATE),
         duplicate_threshold=float(threshold),
         rag_aging_days=aging,
         integration_ref=integration_ref,
         trunk_ref=trunk_ref,
+        work_pattern=work_pattern,
     )
