@@ -1,4 +1,10 @@
 # Changelog
+## v1.19.15 (2026-12-11)
+### Added
+- tooling-99: ci diff — the canonical fence compare of two CI config snapshots: yaml deep-equal plus the job inventory (added, lost, changed), root-key order is cosmetic, the job order is the include-order contract (a note, not a failure), exit 0 identical and 1 differences; the snapshots are produced per-forge by the cookbook recipes — the forge api never enters the tool
+### Other
+- tooling-94: the sprint release — jear release: the changelog section, the timeline snapshot, the PM report, the annotated tag, the trusted publish, the PyPI verify
+
 ## v1.18.16 (2026-12-10)
 ### Other
 - tooling-98: the configs single home — the root .yamllint.yml was a stale duplicate (the hook already reads .linter/.yamllint.yml) and the root .markdownlint.yaml only fed cli2's cwd discovery; both live in .linter/ now, the markdownlint-cli2 hook passes --config, the moot ignore entries cleaned — the house configs travel as one .linter/ directory
