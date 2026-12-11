@@ -474,9 +474,19 @@ tasks:
       summary: jear ci snapshot+diff — merged GitLab CI config fence from
         the workstation
       description: |-
-        Родилась в devops ci/25 (split монолита .gitlab-ci.yml): забор «смерженный конфиг диффается пусто против main» доказывался ad-hoc скриптом из /tmp — POST /projects/:id/ci/lint (include_merged_yaml + dry_run + ref), затем PyYAML deep-equal плюс сравнение инвентаря джоб. Каждому CI-рефактору нужен этот доказательный инструмент (следующая — milkcow ci/38, затем macroscada), а копия скрипта в каждом репе — гарантированный дрейф.
+        Born during a GitLab CI refactor: the fence "the fully merged config
+        diffs empty against the target branch" was verified by an ad-hoc
+        script — POST /projects/:id/ci/lint (include_merged_yaml + dry_run +
+        ref), then a YAML deep-equal plus a job-inventory compare. Every CI
+        refactor needs this proof; a per-repo copy of the script would drift.
 
-        Предложение: команды jear ci snapshot <ref> <out.yml> (токен через git credential fill, project id из git remote URL) и jear ci diff <a.yml> <b.yml> — каноническое сравнение объектов, инвентарь джоб (ни дубли, ни потери), заметка про порядок сериализации (позиция root-ключей косметична; порядок джоб — include-order контракт). Exit 0 = канонически идентичны, 1 = различия в stdout. Верификатор заборов для любого CI-рефактора из коробки.
+        Proposal: `jear ci snapshot <ref> <out.yml>` (token via
+        `git credential fill`, project id derived from the git remote URL) and
+        `jear ci diff <a.yml> <b.yml>` — canonical object compare, job
+        inventory (no duplicate, no lost), plus a note on serialization order
+        (root-key position is cosmetic; job order is the include-order
+        contract). Exit 0 = canonically identical, 1 = differences on stdout.
+        A fence verifier for any CI refactor, out of the box.
       story_points: 2
   avh:
     - id: 1
