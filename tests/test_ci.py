@@ -93,3 +93,15 @@ def test_broken_yaml_raises_loud(tmp_path):
     b = _write(tmp_path, "b.yml", "jobs: [unclosed\n")
     with pytest.raises(JearlessError, match="not valid yaml"):
         ci.run(a, b)
+
+
+def test_list_valued_anchor_keys_do_not_crash(tmp_path, capsys):
+    """issue #114: hidden anchor-carrier keys (.gating-product-paths:) carry
+    SEQUENCE values — the inventory defensibly treats them as jobs, but the
+    changed-detail path called .get on a list and crashed. The detail now
+    guards non-mapping values: changed, no per-key noise."""
+    a = _write(tmp_path, "a.yml", "stages: [b]\n.gating-product-paths:\n  - data/**/*\n")
+    b = _write(tmp_path, "b.yml", "stages: [b]\n.gating-product-paths:\n  - data/**/*\n  - _modules/**/*\n")
+    assert ci.run(a, b) == 1
+    out = capsys.readouterr().out
+    assert "~ job .gating-product-paths: changed (scalar/sequence value)" in out
