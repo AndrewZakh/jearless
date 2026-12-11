@@ -10,6 +10,7 @@ import sys
 from pathlib import Path
 
 from jearless import config, duplicate, forge, gitwrap, registry, state
+from jearless import report as report_mod
 from jearless.errors import JearlessError
 from jearless.registry import PROJECT_RE, REGISTRY_NAME
 
@@ -27,6 +28,22 @@ def _max_from_archives(cwd: Path, project: str) -> int:
     a root-only glob missed `.jearless/archive_*.yml` and allocated ids that
     collided with archived tasks. The union is the one identity reader."""
     return registry.load_all(cwd).max_id(project)
+
+
+def _max_from_history(cwd: Path, cfg: config.Config, project: str) -> int | None:
+    """The highest id the MERGE HISTORY carries for the project (task
+    tooling/102, issue #112): a registry cleanup can remove an entry whose
+    merge commits remain — the join derives such a task done, and a reused
+    id would be born done (take refuses, the board lies). The same
+    first-arrival scan that powers done-detection feeds the allocator:
+    one identity source, two readers."""
+    try:
+        refs = cfg.integration_refs(cwd, "origin")
+        first_sha, _b, _r, _t, _f = report_mod._task_merges(cwd, cfg, None, refs)
+    except gitwrap.GitError:
+        return None  # offline: the walk is best effort, the trunk tiers stand
+    ids = [num for (proj, num) in first_sha if proj == project]
+    return max(ids) if ids else None
 
 
 def _known_ids(cwd: Path, cfg: config.Config, remote: str) -> set[tuple[str, int]]:
@@ -261,6 +278,9 @@ def add(
             f"jear: cannot reach '{remote}' — next id checked against the registry and archives only",
             file=sys.stderr,
         )
+    from_history = _max_from_history(cwd, cfg, project)
+    if from_history is not None:
+        candidates.append(from_history)
     next_id = max(candidates) + 1
 
     deps = registry.parse_dep_spec(project, depends) if depends else ()
