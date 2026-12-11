@@ -470,6 +470,14 @@ tasks:
         the moot ignore entries cleaned — the house configs travel as one
         .linter/ directory
       story_points: 1
+    - id: 99
+      summary: 'ci diff — the canonical fence compare of two CI config snapshots:
+        yaml deep-equal plus the job inventory (added, lost, changed), root-key
+        order is cosmetic, the job order is the include-order contract (a note,
+        not a failure), exit 0 identical and 1 differences; the snapshots are
+        produced per-forge by the cookbook recipes — the forge api never enters
+        the tool'
+      story_points: 1
   avh:
     - id: 1
       summary: "Branch class matches several remote branches — resolution warns
