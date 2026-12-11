@@ -1,4 +1,12 @@
 # Changelog
+## v1.20.16 (2026-12-11)
+### Added
+- tooling-100: calendar — the week calendar view: 7 columns, the week start mon|sun ([calendar] start), tasks as taken-to-merged blocks on the hour grid with the auto-envelope axis (the data draws its own window — no hardcoded crop), weekends shaded, holidays shaded and named (three tiers: [calendar] holidays_file as the team's own calendar with working_days overrides, the [calendar] country via the optional holidays extra, weekends always); hover carries points, participants (the report attribution) and the md-lite description; times as recorded in UTC — the honesty frame (the manifest: hours are not measured)
+### Fixed
+- tooling-101: ci diff crashes on a changed top-level entry whose value is a list — the anchor-carrier keys (.gating-product-paths:) land in the job inventory and the changed-detail path calls .get on a sequence (issue #114); the detail guards non-mapping values, reporting the entry changed without per-key noise
+- tooling-102: add reuses historically merged task ids — the allocator reads registry+archives+branches, but a registry cleanup that removes an entry leaves its merge commits in history: the join derives such a task done, and the reused id is BORN done (issue #112); the id floor gains the merge-history tier — the same scan that powers done-detection feeds the allocator
+# 1 off-taxonomy merge(s) skipped — the visible hole (README)
+
 ## v1.19.15 (2026-12-11)
 ### Added
 - tooling-99: ci diff — the canonical fence compare of two CI config snapshots: yaml deep-equal plus the job inventory (added, lost, changed), root-key order is cosmetic, the job order is the include-order contract (a note, not a failure), exit 0 identical and 1 differences; the snapshots are produced per-forge by the cookbook recipes — the forge api never enters the tool
