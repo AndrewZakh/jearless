@@ -249,3 +249,36 @@ def test_same_burst_depends_still_refuses_unknown_ids(origin_and_clone, monkeypa
     assert add_mod.add(clone, "p", "the umbrella", yes=True) == 2
     with pytest.raises(JearlessError, match="open ride branch"):
         add_mod.add(clone, "p", "the split", depends=["99"])
+
+
+def test_history_merged_id_is_not_reused(origin_and_clone):
+    """issue #112: a task merged historically, then its registry entry was
+    removed in a cleanup — the allocator's registry+archives+branches tiers
+    forget it, and the reused id is BORN done (take refuses, the board lies).
+    The id floor gains the merge-history tier: the same scan that powers
+    done-detection feeds the allocator."""
+    _bare, clone = origin_and_clone
+    (clone / ".jearless").mkdir()
+    (clone / ".jearless" / "tasks.yml").write_text(
+        "tasks:\n  planning:\n    - id: 1\n      summary: s1\n"
+        "    - id: 2\n      summary: s2\n    - id: 3\n      summary: s3\n",
+        encoding="utf-8",
+    )
+    gitwrap.run(["add", ".jearless/tasks.yml"], clone)
+    gitwrap.run(["commit", "-q", "-m", "registry"], clone)
+    gitwrap.run(["push", "-q", "-u", "origin", "main"], clone)
+    # planning/4 lives, merges — then the cleanup removes the entry
+    gitwrap.run(["checkout", "-q", "-b", "feature/planning/4-the-plan"], clone)
+    (clone / "plan.md").write_text("the plan", encoding="utf-8")
+    gitwrap.run(["add", "plan.md"], clone)
+    gitwrap.run(["commit", "-q", "-m", "planning/4: the plan"], clone)
+    gitwrap.run(["push", "-q", "-u", "origin", "feature/planning/4-the-plan"], clone)
+    gitwrap.run(["checkout", "-q", "main"], clone)
+    gitwrap.run(
+        ["merge", "-q", "--no-ff", "feature/planning/4-the-plan",
+         "-m", "Merge branch 'feature/planning/4-the-plan'"], clone)
+    gitwrap.run(["push", "-q", "origin", "main"], clone)
+    gitwrap.run(["push", "-q", "origin", "--delete", "feature/planning/4-the-plan"], clone)
+    # the forge auto-delete + the registry cleanup: registry max 3, no branch
+    # claims 4 — only the MERGE HISTORY remembers planning/4 ever existed
+    assert add_mod.add(clone, "planning", "the next planning task") == 5

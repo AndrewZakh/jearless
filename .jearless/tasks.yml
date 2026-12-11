@@ -496,6 +496,15 @@ tasks:
         #114); the detail guards non-mapping values, reporting the entry changed
         without per-key noise'
       story_points: 1
+
+    - id: 102
+      summary: 'add reuses historically merged task ids — the allocator reads
+        registry+archives+branches, but a registry cleanup that removes an entry
+        leaves its merge commits in history: the join derives such a task done,
+        and the reused id is BORN done (issue #112); the id floor gains the
+        merge-history tier — the same scan that powers done-detection feeds
+        the allocator'
+      story_points: 2
   avh:
     - id: 1
       summary: "Branch class matches several remote branches — resolution warns
