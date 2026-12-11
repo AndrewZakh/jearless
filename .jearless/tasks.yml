@@ -489,6 +489,13 @@ tasks:
         and the md-lite description; times as recorded in UTC — the honesty
         frame (the manifest: hours are not measured)"
       story_points: 3
+    - id: 101
+      summary: 'ci diff crashes on a changed top-level entry whose value is
+        a list — the anchor-carrier keys (.gating-product-paths:) land in the
+        job inventory and the changed-detail path calls .get on a sequence (issue
+        #114); the detail guards non-mapping values, reporting the entry changed
+        without per-key noise'
+      story_points: 1
   avh:
     - id: 1
       summary: "Branch class matches several remote branches — resolution warns

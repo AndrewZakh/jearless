@@ -97,11 +97,15 @@ def diff(file_a: str, file_b: str) -> int:
     for name in lost:
         print(f"  - job {name}: lost")
     for name in changed:
-        keys_a = set(jobs_a[name] or {})
-        keys_b = set(jobs_b[name] or {})
-        touched = sorted(set(keys_a) | set(keys_b))
-        detail = ", ".join(k for k in touched if (jobs_a[name] or {}).get(k) != (jobs_b[name] or {}).get(k))
-        print(f"  ~ job {name}: changed" + (f" ({detail})" if detail else " (empty)"))
+        va, vb = jobs_a[name], jobs_b[name]
+        if isinstance(va, dict) and isinstance(vb, dict):
+            touched = sorted(set(va) | set(vb))
+            detail = ", ".join(k for k in touched if va.get(k) != vb.get(k))
+            print(f"  ~ job {name}: changed" + (f" ({detail})" if detail else " (empty)"))
+        else:
+            # issue #114: anchor-carrier keys carry sequences/scalars — the
+            # entry is reported changed without per-key noise, never a crash
+            print(f"  ~ job {name}: changed (scalar/sequence value)")
     top = _top_level_diff(_top_of(data_a), _top_of(data_b))
     for line in top:
         print(line)
