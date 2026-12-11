@@ -470,6 +470,14 @@ tasks:
         the moot ignore entries cleaned — the house configs travel as one
         .linter/ directory
       story_points: 1
+    - id: 99
+      summary: jear ci snapshot+diff — merged GitLab CI config fence from
+        the workstation
+      description: |-
+        Родилась в devops ci/25 (split монолита .gitlab-ci.yml): забор «смерженный конфиг диффается пусто против main» доказывался ad-hoc скриптом из /tmp — POST /projects/:id/ci/lint (include_merged_yaml + dry_run + ref), затем PyYAML deep-equal плюс сравнение инвентаря джоб. Каждому CI-рефактору нужен этот доказательный инструмент (следующая — milkcow ci/38, затем macroscada), а копия скрипта в каждом репе — гарантированный дрейф.
+
+        Предложение: команды jear ci snapshot <ref> <out.yml> (токен через git credential fill, project id из git remote URL) и jear ci diff <a.yml> <b.yml> — каноническое сравнение объектов, инвентарь джоб (ни дубли, ни потери), заметка про порядок сериализации (позиция root-ключей косметична; порядок джоб — include-order контракт). Exit 0 = канонически идентичны, 1 = различия в stdout. Верификатор заборов для любого CI-рефактора из коробки.
+      story_points: 2
   avh:
     - id: 1
       summary: "Branch class matches several remote branches — resolution warns
