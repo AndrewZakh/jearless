@@ -1,0 +1,44 @@
+# Report v1.20.16
+
+## Velocity (release — points merged since v1.19.15)
+- tooling: 6 pt
+
+## Cycle time (client clocks — commit dates are self-reported)
+- median 0.4h, p85 0.5h over 3 task(s)
+
+## Fix share (fix/-prefix merges / all merges in the range)
+- 2 fix / 4 merges (50%)
+
+## Return rate (same-ID re-merges — a retake is rework; the cause is retro business)
+- 0 return(s) across 3 merged task(s) (0%)
+
+## Backlog growth (tasks born after the plan's birth, 2026-12-08T16:28:46)
+- none — nothing born after the plan
+- unplanned work that actually merged is the retro's actual-only (`jear retro`) — not duplicated here
+
+## Attribution (derived: most commits per task branch)
+- tooling/100 — Andrei Zakhrebetkov
+- tooling/101 — Andrei Zakhrebetkov
+- tooling/102 — Andrei Zakhrebetkov
+
+## Points-in-time (lead time by size — wall clock, client commit dates)
+- 1 pt: median 0.3h, p85 0.3h (n=1)
+- 2 pt: median 0.4h, p85 0.4h (n=1)
+- 3 pt: median 0.5h, p85 0.5h (n=1)
+
+## Review latency (server clocks — the forge PR created/merged)
+- median 0.3h, p85 0.3h over 3 PR(s)
+
+## Authorship (lines by author — volume, not value)
+
+```mermaid
+xychart-beta
+    title "lines by author (v1.19.15)"
+    x-axis ["Andrei Zakhrebetkov"]
+    y-axis "lines" 0 --> 579
+    bar [579]
+    line [12]
+```
+
+- Andrei Zakhrebetkov: +579 / -12
+
