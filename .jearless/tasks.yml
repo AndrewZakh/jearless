@@ -478,6 +478,17 @@ tasks:
         produced per-forge by the cookbook recipes — the forge api never enters
         the tool'
       story_points: 1
+    - id: 100
+      summary: "calendar — the week calendar view: 7 columns, the week start
+        mon|sun ([calendar] start), tasks as taken-to-merged blocks on the hour
+        grid with the auto-envelope axis (the data draws its own window — no
+        hardcoded crop), weekends shaded, holidays shaded and named (three tiers:
+        [calendar] holidays_file as the team's own calendar with working_days
+        overrides, the [calendar] country via the optional holidays extra, weekends
+        always); hover carries points, participants (the report attribution)
+        and the md-lite description; times as recorded in UTC — the honesty
+        frame (the manifest: hours are not measured)"
+      story_points: 3
   avh:
     - id: 1
       summary: "Branch class matches several remote branches — resolution warns
