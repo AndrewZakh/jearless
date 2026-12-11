@@ -42,6 +42,7 @@ DAY_NAMES = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
 _PALETTE = ["var(--blue)", "var(--green)", "var(--yellow)", "var(--muted-foreground)"]
 
 _CALENDAR_CSS = """
+#jcal, #jcal * { box-sizing: border-box; }
 #jcal { font: 13px/1.35 system-ui, sans-serif; color: var(--foreground); }
 #jcal h2 { margin: 4px 0 10px; }
 #jcal h3 { margin: 18px 0 6px; }

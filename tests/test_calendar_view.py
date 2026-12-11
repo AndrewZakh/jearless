@@ -99,6 +99,23 @@ def test_description_escapes_first_and_renders_md_lite(tmp_path):
     assert '<a href="https://x/y">spec</a>' in html
 
 
+def test_render_css_carries_the_geometry_contract():
+    """the hour-line geometry lesson (the prototype drift): every element
+    boxes border-box — the 44px hour line cannot grow by its own border
+    and drift off the block positions; and no template token may leak
+    into the produced html (an unreplaced @PXH is invalid css the browser
+    silently drops — the hour grid collapses to the ceiling)."""
+    rows = [{"project": "p", "id": 1, "summary": "s", "description": "",
+             "story_points": 1, "depends_on": "", "rejected": None,
+             "archived": "false", "state": "done", "branch": "b",
+             "created_at": None, "taken_at": "2026-12-08T10:00:00",
+             "merged_at": "2026-12-08T11:00:00", "pr_created_at": None,
+             "pr_merged_at": None, "in_period": True}]
+    assert "box-sizing: border-box" in calendar_mod._CALENDAR_CSS
+    html = calendar_mod.render(rows, MON, 0)
+    assert "@PXH" not in html  # a leaked template token = invalid css = the silent collapse
+
+
 def test_config_calendar_start_validated(tmp_path):
     (tmp_path / ".jearless.toml").write_text('[calendar]\nstart = "wednesday"\n', encoding="utf-8")
     with pytest.raises(ConfigError, match='start must be "mon" or "sun"'):
