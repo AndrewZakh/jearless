@@ -46,6 +46,9 @@ class Config:
     integration_ref: str = ""  # e.g. "release-s{n}" — GitFlow mode (task tooling/32); "" = trunk
     trunk_ref: str = DEFAULT_TRUNK_REF  # e.g. "master" (task tooling/33)
     work_pattern: str = DEFAULT_WORK_PATTERN  # the work-branch template (task tooling/90)
+    calendar_start: str = "mon"  # the calendar week start: mon|sun (task tooling/100)
+    calendar_country: str = ""  # state holidays via the optional `holidays` extra (tooling/100)
+    calendar_holidays_file: str = ""  # the team's own calendar: holidays + working_days (tooling/100)
 
     def match_branch(self, name: str) -> re.Match | None:
         return self.branch_pattern.match(name)
@@ -223,6 +226,16 @@ def load(cwd: Path) -> Config:
     if not isinstance(trunk_ref, str) or not re.fullmatch(r"[A-Za-z0-9/_.-]+", trunk_ref):
         raise ConfigError("[git] trunk_ref must be a branch-name string")
     sections = {**DEFAULT_SECTIONS, **changelog.get("sections", {})}
+    calendar_cfg = data.get("calendar", {})
+    calendar_start = calendar_cfg.get("start", "mon")
+    if calendar_start not in ("mon", "sun"):
+        raise ConfigError('[calendar] start must be "mon" or "sun"')
+    calendar_country = calendar_cfg.get("country", "")
+    if not isinstance(calendar_country, str):
+        raise ConfigError("[calendar] country must be an ISO country code string")
+    calendar_holidays_file = calendar_cfg.get("holidays_file", "")
+    if not isinstance(calendar_holidays_file, str):
+        raise ConfigError("[calendar] holidays_file must be a path string")
     work_pattern = branch.get("work_pattern", DEFAULT_WORK_PATTERN)
     if not isinstance(work_pattern, str):
         raise ConfigError("[branch] work_pattern must be a template string")
@@ -250,4 +263,7 @@ def load(cwd: Path) -> Config:
         integration_ref=integration_ref,
         trunk_ref=trunk_ref,
         work_pattern=work_pattern,
+        calendar_start=calendar_start,
+        calendar_country=calendar_country,
+        calendar_holidays_file=calendar_holidays_file,
     )
