@@ -14,6 +14,7 @@ from jearless import archive as archive_mod
 from jearless import board as board_mod
 from jearless import burndown as burndown_mod
 from jearless import changelog as changelog_mod
+from jearless import ci as ci_mod
 from jearless import describe as describe_mod
 from jearless import doctor as doctor_mod
 from jearless import events as events_mod
@@ -72,6 +73,12 @@ def build_parser() -> argparse.ArgumentParser:
         metavar="PATH",
         help="the md-lite source: a file path, or - for stdin",
     )
+
+    p = sub.add_parser("ci", help="the CI-config fence: the canonical compare (task tooling/99)")
+    ci_sub = p.add_subparsers(dest="ci_command", required=True, metavar="COMMAND")
+    d = ci_sub.add_parser("diff", help="canonically compare two CI config snapshots")
+    d.add_argument("file_a", metavar="A.yml", help="the reference snapshot (the target branch)")
+    d.add_argument("file_b", metavar="B.yml", help="the candidate snapshot (the refactor)")
 
     p = sub.add_parser("take", help="take a task: branch + push (Phase 1)")
     p.add_argument("project")
@@ -233,6 +240,8 @@ def main(argv: list[str] | None = None) -> int:
                 description=args.description,
             )
             return 0
+        if args.command == "ci":
+            return ci_mod.run(args.file_a, args.file_b)
         if args.command == "describe":
             return describe_mod.describe(cwd, args.project, args.id, file=args.file)
         if args.command == "graph":

@@ -81,3 +81,44 @@ a literal array (`sum([1,2,3])`) does not parse — the grammar has no
 multi-element literal arrays — and `sum()` over a hash-wildcard projection
 raises a type error ("received: list"). Aggregation lives in jq; jmespath
 is the portability layer, not the calculator.
+
+## The CI fence — proving a refactor changed nothing (task tooling/99)
+
+A CI refactor is safe when the fully merged config is canonically identical
+to the target branch. Produce the two snapshots your forge's way, then:
+
+```console
+jear ci diff before.yml after.yml
+# exit 0 — canonically identical (a job-order note may ride along);
+# exit 1 — the differences, on stdout: added, lost, changed
+```
+
+The compare is forge-agnostic and offline: it speaks both dialects (GitLab's
+root-level jobs beside the reserved keywords, and GitHub's `jobs:` wrapper),
+treats the root-key order as cosmetic and the jobs' order as the
+include-order contract — a reorder is a note, never a failure.
+
+- **GitLab**: the merged config comes from the lint endpoint (self-hosted:
+  the host is your remote's host; the project path is url-encoded):
+
+```console
+curl -s -X POST -H "PRIVATE-TOKEN: $GITLAB_TOKEN" \
+     -H "Content-Type: application/json" \
+     -d '{"include_merged_yaml": true, "dry_run": true, "ref": "main",
+          "content": "<your branch's .gitlab-ci.yml>"}' \
+     "https://gitlab.example.com/api/v4/projects/<project>%2Fpath/ci/lint"
+```
+
+- **GitHub**: the workflows are plain files — no include machinery, so the
+  snapshot IS the directory, diffed per file:
+
+```console
+for f in .github/workflows/*.yml; do
+  jear ci diff "/tmp/before/$(basename "$f")" "$f" || FAIL=1
+done
+[ -z "$FAIL" ] && echo fence-green
+```
+
+The fence runs before the refactor's MR merges; the changelog and release
+discipline around it are the house flow — `jear release` generates the
+changelog at close, and the doctor keeps main's history attributed.
