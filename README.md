@@ -141,7 +141,7 @@ An archived task (moved out at a release) leaves the working set: it shows on th
 
 Ad-hoc questions (total effort, per-project sums, dependencies) answer by one-liners — the query cookbook: [COOKBOOK.md](COOKBOOK.md).
 
-Smaller tools for the same loop: `jear reject <project> <id> <cause>` withdraws a task with a mandatory reason, `jear log <project> <id>` shows one task's full history across branches and merges, `jear ci diff a.yml b.yml` proves a CI refactor changed nothing (the canonical fence compare — the snapshots are produced per-forge, the recipes in [COOKBOOK.md](COOKBOOK.md)), `jear prune` removes local copies of merged branches, `jear rhythm` maps when landed work happens, `jear message <project>/<id>` prints the squash-box message carrying the `Task:` trailer.
+Smaller tools for the same loop: `jear reject <project> <id> <cause>` withdraws a task with a mandatory reason, `jear log <project> <id>` shows one task's full history across branches and merges, `jear ci diff a.yml b.yml` proves a CI refactor changed nothing (the canonical fence compare — the snapshots are produced per-forge, the recipes in [COOKBOOK.md](COOKBOOK.md)), `jear calendar` draws the week calendar of taken-to-merged work (the week start mon|sun, weekends and holidays shaded), `jear prune` removes local copies of merged branches, `jear rhythm` maps when landed work happens, `jear message <project>/<id>` prints the squash-box message carrying the `Task:` trailer.
 
 The philosophy behind it — EngineerOps, the engineer-first artifact model — lives in [ENGINEEROPS.md](ENGINEEROPS.md) (Concept 0.1).
 

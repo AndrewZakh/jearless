@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "jearless"
-version = "1.19.15"
+version = "1.20.15"
 description = "Fearless. Jearless. Task tracking and a changelog on bare git — for small teams."
 readme = "README.md"
 requires-python = ">=3.11"
@@ -33,6 +33,7 @@ dev = [
   "ruff>=0.6",
   "pre-commit>=3",
 ]
+calendar = ["holidays>=0.40"]
 
 [project.urls]
 Homepage = "https://github.com/AndrewZakh/jearless"

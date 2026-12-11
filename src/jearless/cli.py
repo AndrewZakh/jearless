@@ -13,6 +13,7 @@ from jearless import add as add_mod
 from jearless import archive as archive_mod
 from jearless import board as board_mod
 from jearless import burndown as burndown_mod
+from jearless import calendar_view as calendar_mod
 from jearless import changelog as changelog_mod
 from jearless import ci as ci_mod
 from jearless import describe as describe_mod
@@ -73,6 +74,18 @@ def build_parser() -> argparse.ArgumentParser:
         metavar="PATH",
         help="the md-lite source: a file path, or - for stdin",
     )
+
+    p = sub.add_parser(
+        "calendar",
+        help="the week calendar view: tasks as taken-to-merged blocks (task tooling/100)",
+    )
+    p.add_argument("--date", default=None, metavar="DATE",
+                   help="any date inside the target week (default: today)")
+    p.add_argument("--start", choices=["mon", "sun"], default=None,
+                   help="the week start (default: [calendar] start, mon)")
+    p.add_argument("--output", default=None, metavar="FILE",
+                   help="write the html here (default: stdout)")
+    p.add_argument("--remote", default="origin")
 
     p = sub.add_parser("ci", help="the CI-config fence: the canonical compare (task tooling/99)")
     ci_sub = p.add_subparsers(dest="ci_command", required=True, metavar="COMMAND")
@@ -240,6 +253,9 @@ def main(argv: list[str] | None = None) -> int:
                 description=args.description,
             )
             return 0
+        if args.command == "calendar":
+            return calendar_mod.run(cwd, date=args.date, start=args.start,
+                                    output=args.output, remote=args.remote)
         if args.command == "ci":
             return ci_mod.run(args.file_a, args.file_b)
         if args.command == "describe":
