@@ -282,3 +282,26 @@ def test_history_merged_id_is_not_reused(origin_and_clone):
     # the forge auto-delete + the registry cleanup: registry max 3, no branch
     # claims 4 — only the MERGE HISTORY remembers planning/4 ever existed
     assert add_mod.add(clone, "planning", "the next planning task") == 5
+
+
+def test_add_receipt_names_the_next_step(origin_and_clone, monkeypatch, capsys):
+    """task tooling/103: the moment-3 seam the owner tripped on (devops
+    2026-12-11: add succeeded, take refused, the receipt never said why).
+    The receipt names the next step explicitly: merge the ride first, then
+    take — with the exact command."""
+    import conftest as conftest_helpers
+    from jearless import forge as forge_module
+
+    _bare, clone = origin_and_clone
+    (clone / ".jearless").mkdir()
+    (clone / ".jearless" / "tasks.yml").write_text(
+        "tasks:\n  p:\n    - id: 1\n      summary: seed\n", encoding="utf-8"
+    )
+    gitwrap.run(["add", ".jearless/tasks.yml"], clone)
+    gitwrap.run(["commit", "-q", "-m", "registry"], clone)
+    gitwrap.run(["push", "-q", "-u", "origin", "main"], clone)
+    monkeypatch.setattr(forge_module, "add_ride", conftest_helpers.real_add_ride)
+
+    assert add_mod.add(clone, "p", "the new task", yes=True) == 2
+    out = capsys.readouterr().out
+    assert "merge first, then `jear take p/2`" in out

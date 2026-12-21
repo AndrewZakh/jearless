@@ -365,9 +365,14 @@ def add(
                 # tooling/93 (issue #85): the receipt prints only after the
                 # write is real — a ride that never started says nothing.
                 print(f"task {project}/{next_id} added")
-                print("the registry edit is written and staged — open the pull request by hand")
+                print("the registry edit is written and staged — open the pull request by hand; "
+                      "the task becomes takeable after it merges to the trunk")
         else:
-            print(f"task {project}/{next_id} added")
+            # task tooling/103: the moment-3 seam the owner tripped on in
+            # devops — add succeeds, take refuses, and the receipt never
+            # said why. The receipt names the next step explicitly.
+            print(f"task {project}/{next_id} added — it rides until its PR "
+                  f"merges to the trunk: merge first, then `jear take {project}/{next_id}`")
     else:
         apply_entry(cwd)
         print(f"task {project}/{next_id} added — the registry is written; commit it when the repo exists")
