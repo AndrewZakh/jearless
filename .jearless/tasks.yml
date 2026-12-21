@@ -505,6 +505,13 @@ tasks:
         merge-history tier — the same scan that powers done-detection feeds
         the allocator'
       story_points: 2
+    - id: 103
+      summary: 'the add receipt names the next step — the ride must merge to
+        the trunk before take (the moment-3 seam the owner tripped on in devops
+        2026-12-11: add succeeded, take refused, the receipt never said why);
+        the ride-success and the staged-fallback receipts both carry the merge-first
+        guidance with the exact take command'
+      story_points: 1
   avh:
     - id: 1
       summary: "Branch class matches several remote branches — resolution warns
