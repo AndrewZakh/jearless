@@ -1,3 +1,5 @@
+from pathlib import Path
+
 import pytest
 
 from jearless import board as board_mod
@@ -109,3 +111,29 @@ def test_board_requires_remote(repo, monkeypatch):
 def test_missing_explicit_plan_refused(repo):
     with pytest.raises(Exception, match="no such plan file"):
         board_mod.run(repo, plan_path=str(repo / "nope.yml"))
+
+
+def test_hostile_summary_is_quoted_for_the_lexer(repo, capsys):
+    """task tooling/105: a summary carrying the mermaid-hostile characters
+    (parens, braces, quotes) used to die at the `(` in the unquoted label —
+    the owner's board render report, 2026-12-22. The label ships quoted;
+    inner double quotes neutralize; every hostile char stays literal text
+    inside the quotes."""
+    rows = [
+        'tasks:\n  p:\n    - id: 1\n      summary: "two shapes (local merge, GitHub PR) and \'quoted\' refs plus {kind} braces"\n      story_points: 2\n'
+    ]
+    (Path(repo) / "tasks.yml").write_text(rows[0], encoding="utf-8")
+    gitwrap.run(["add", "tasks.yml"], repo)
+    gitwrap.run(["commit", "-q", "-m", "registry"], repo)
+    gitwrap.run(["push", "-q", "-u", "origin", "main"], repo)
+    assert board_mod.run(repo) == 0
+    out = capsys.readouterr().out
+    card_line = next(l for l in out.splitlines() if "p_1" in l)
+    # the label is a quoted mermaid string
+    assert '["' in card_line and '"]' in card_line
+    # no unquoted lexer-hostile chars on the card line outside the quotes
+    inner = card_line[card_line.index('["') + 2 : card_line.rindex('"]')]
+    assert '"' not in inner
+    # the hostile parens survive INSIDE the quotes as literal text
+    # (the comma sanitizes to a space — the tooling/82 house rule)
+    assert "(local merge  GitHub PR)" in inner

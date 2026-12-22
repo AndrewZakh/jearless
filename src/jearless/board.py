@@ -28,10 +28,16 @@ _COLUMNS = (
 
 
 def _card(tv: state.TaskView) -> str:
+    """The card label, QUOTED (task tooling/105, the owner's board render
+    report): an unquoted mermaid label dies on the lexer-hostile characters
+    a summary naturally carries — parentheses, braces, quotes (tooling/104's
+    summary carried all three). Inside quotes they are literal text; the
+    label's own double quotes neutralize to single ones."""
     label = f"{tv.task.project}/{tv.task.id} — {tv.task.summary}"
     if tv.task.story_points is not None:
         label += f" ({tv.task.story_points} pt)"
-    return timeline._sanitize(label)
+    safe = timeline._sanitize(label).replace('"', "'")
+    return f'"{safe}"'
 
 
 def run(
