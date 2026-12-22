@@ -53,7 +53,7 @@ def test_columns_follow_states(repo, capsys):
     assert "p_1[" in out.split("done[")[1]  # p/1 in the Done column
     assert "p_2[" in out.split("in_progress[")[1].split("done[")[0]
     assert "p_3[" in out.split("available[")[1].split("inprogress[")[0]
-    assert "(2 pt)" in out  # points on the card
+    assert "2 pt" in out  # points on the card
 
 
 def test_plan_mode_uses_plan_order_and_shows_unplanned_work(repo, capsys):
@@ -134,6 +134,7 @@ def test_hostile_summary_is_quoted_for_the_lexer(repo, capsys):
     # no unquoted lexer-hostile chars on the card line outside the quotes
     inner = card_line[card_line.index('["') + 2 : card_line.rindex('"]')]
     assert '"' not in inner
-    # the hostile parens survive INSIDE the quotes as literal text
-    # (the comma sanitizes to a space — the tooling/82 house rule)
-    assert "(local merge  GitHub PR)" in inner
+    # the structural charset is STRIPPED (task tooling/105 follow-up): the
+    # v11 kanban lexer breaks on parens even inside quoted labels
+    assert "(local merge" not in inner
+    assert "local merge  GitHub PR" in inner  # the words survive, the parens go
