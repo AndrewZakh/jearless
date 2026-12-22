@@ -104,7 +104,6 @@ def test_merge_extra_subject_patterns(tmp_path: Path):
         encoding="utf-8",
     )
     cfg = config.load(tmp_path)
-    m = cfg.match_branch("whatever")
     assert cfg.merge_extra_patterns[0].match("Merged PR: feature/p/1-x by vasya").group(1) == "feature/p/1-x"
 
 
