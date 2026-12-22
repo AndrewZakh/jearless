@@ -521,6 +521,16 @@ tasks:
         renders self-contained, an embedded host panel still overrides via its
         own vars"
       story_points: 1
+    - id: 107
+      summary: calendar renders in the display timezone — the blocks sit
+        at recorded UTC hours (05:59 UTC = 08:59 local, useless
+        positioning); --tz resolves local (the computer's zone, the
+        default), UTC, UTC+03-style offsets and IANA names (zoneinfo,
+        stdlib — no new deps), converting the recorded times for display
+        only; the header and footer state the tz — the honesty frame stays
+        (event marks, never worked-hours); the recorded data remains UTC
+        untouched
+      story_points: 2
   avh:
     - id: 1
       summary: "Branch class matches several remote branches — resolution warns
