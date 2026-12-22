@@ -1,4 +1,12 @@
 # Changelog
+## v1.21.18 (2026-12-22)
+### Added
+- tooling-105: board labels quoted
+- tooling-107: calendar renders in the display timezone — the blocks sit at recorded UTC hours (05:59 UTC = 08:59 local, useless positioning); --tz resolves local (the computer's zone, the default), UTC, UTC+03-style offsets and IANA names (zoneinfo, stdlib — no new deps), converting the recorded times for display only; the header and footer state the tz — the honesty frame stays (event marks, never worked-hours); the recorded data remains UTC untouched
+### Fixed
+- tooling-103: the add receipt names the next step — the ride must merge to the trunk before take (the moment-3 seam the owner tripped on in devops 2026-12-11: add succeeded, take refused, the receipt never said why); the ride-success and the staged-fallback receipts both carry the merge-first guidance with the exact take command
+- tooling-106: calendar standalone render — the css leaned on host theme vars (var(--card) etc with no fallback and no definitions in the produced file): opened in a standalone browser the calendar renders with no background, colors or borders (the owner's render report, 2026-12-11); every var gains an inline fallback (github-light palette) — a standalone browser renders self-contained, an embedded host panel still overrides via its own vars
+
 ## v1.20.16 (2026-12-11)
 ### Added
 - tooling-100: calendar — the week calendar view: 7 columns, the week start mon|sun ([calendar] start), tasks as taken-to-merged blocks on the hour grid with the auto-envelope axis (the data draws its own window — no hardcoded crop), weekends shaded, holidays shaded and named (three tiers: [calendar] holidays_file as the team's own calendar with working_days overrides, the [calendar] country via the optional holidays extra, weekends always); hover carries points, participants (the report attribution) and the md-lite description; times as recorded in UTC — the honesty frame (the manifest: hours are not measured)
