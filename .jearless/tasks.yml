@@ -518,6 +518,12 @@ tasks:
         and guesses; need deterministic multi-match handling or tightened regex
         (seen: class 'release' vs release-s2, release-s3)"
       story_points: 2
+      rejected: 'superseded by tooling/67 (merged 2026-11-28, two days before
+        this card): the {n} family walks every matching branch deterministically
+        — fork from the newest, no warn-guess anywhere on current main; verified
+        by the seen-case repro (integration_ref=release + release-s2/s3 coexisting)
+        on 2026-12-11; the live sighting came from the pre-67 jearless in the
+        project venvs'
   planning:
     - id: 1
       summary: 'sprint 12 planning — the backlog into the commitment: MD lite
