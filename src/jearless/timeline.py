@@ -155,7 +155,18 @@ def live_bars(cwd: Path, cfg: config.Config, reg: registry.Registry, remote: str
 
 
 def _sanitize(label: str) -> str:
+    """For QUOTED mermaid labels (the kanban cards): commas, colons and
+    newlines go; parens, brackets, braces and quotes survive as literal
+    text inside the quotes."""
     return re.sub(r"[:,\n]", " ", label).strip()
+
+
+def _sanitize_plain(label: str) -> str:
+    """For UNQUOTED mermaid contexts (the gantt task name): here the lexer
+    treats `();{}[]` as structure and `"` as a string opener — a summary
+    carrying them corrupts the statement. Stripped, not escaped: the gantt
+    name is prose, nothing readable is lost."""
+    return re.sub(r'[():;"{}\[\]]', " ", _sanitize(label)).strip()
 
 
 def _floor_slivers(bars: list[Bar]) -> tuple[list[Bar], str | None]:
@@ -221,7 +232,7 @@ def render(
             (b for b in bars if b.project == project), key=lambda b: (b.start, b.num)
         ):
             bar_id = f"{bar.project}_{bar.num}{bar.kind if bar.kind != 'feature' else ''}"
-            lines.append(f"    {_sanitize(bar.label)} :{bar_id}, {bar.start}, {bar.end}")
+            lines.append(f"    {_sanitize_plain(bar.label)} :{bar_id}, {bar.start}, {bar.end}")
     return "\n".join(lines) + "\n"
 
 
