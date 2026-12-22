@@ -34,7 +34,7 @@ def run(cwd: Path, project: str, num: int, remote: str = "origin") -> int:
     per_branch: dict[str, list[tuple[str, str, str]]] = {}  # branch -> [(sha, cdate, subject)]
     for line in merge_lines:
         sha, cdate, subject = line.split("\x1f", 2)
-        branch = state.branch_from_merge_subject(subject)
+        branch = state.branch_from_merge_subject(subject, cfg.merge_extra_patterns)
         if branch and marker in branch:
             per_branch.setdefault(branch, []).append((sha, cdate, subject))
 
@@ -49,7 +49,7 @@ def run(cwd: Path, project: str, num: int, remote: str = "origin") -> int:
     )
     for line in ride_merges:
         sha, cdate, subject = line.split("\x1f", 2)
-        branch = state.branch_from_merge_subject(subject)
+        branch = state.branch_from_merge_subject(subject, cfg.merge_extra_patterns)
         if branch == ride:
             per_branch.setdefault(ride, []).append((sha, cdate, subject))
 

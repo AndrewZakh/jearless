@@ -73,7 +73,7 @@ def _entries_from_history(
         the doctor's sanctioned-edit precedent). Task tooling/88: a worked
         ride — the named task's live work branch declared planning — is the
         delivery, and lands under its own kind's section."""
-        branch = state.branch_from_merge_subject(subject)
+        branch = state.branch_from_merge_subject(subject, cfg.merge_extra_patterns)
         m = cfg.match_branch(branch) if branch else None
         if not (m and m.group("type") == "registry"):
             return False
@@ -83,14 +83,14 @@ def _entries_from_history(
         """(project, num, type, slug, dedupe-unit) — or None: unattributed."""
         tkey = state.task_trailer(body)
         if tkey and tkey in known:
-            branch = state.branch_from_merge_subject(subject) if is_merge else None
+            branch = state.branch_from_merge_subject(subject, cfg.merge_extra_patterns) if is_merge else None
             m = cfg.match_branch(branch) if branch else None
             if m and (m.group("project"), int(m.group("num"))) == tkey:
                 # the subject agrees with the declaration: its kind is honest
                 return (*tkey, m.group("type"), m.group("slug"), branch)
             return (*tkey, None, None, f"trailer:{tkey[0]}/{tkey[1]}")
         if is_merge:
-            branch = state.branch_from_merge_subject(subject)
+            branch = state.branch_from_merge_subject(subject, cfg.merge_extra_patterns)
             m = cfg.match_branch(branch) if branch else None
             if m:
                 key = (m.group("project"), int(m.group("num")))
