@@ -116,7 +116,7 @@ def merge_bars(
     # merges (task tooling/47); the first arrival per key must be the ancestor
     for line in reversed([ln for ln in log.splitlines() if ln.strip()]):
         sha, subject, cdate = line.split("\x1f", 2)
-        branch = state.branch_from_merge_subject(subject)
+        branch = state.branch_from_merge_subject(subject, cfg.merge_extra_patterns)
         m = cfg.match_branch(branch) if branch else None
         if not m or m.group("type") == "registry":
             continue  # a registration takes no bar (task tooling/77)

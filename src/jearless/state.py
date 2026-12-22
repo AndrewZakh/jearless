@@ -25,6 +25,11 @@ REJECTED = "rejected"  # task tooling/38 — the fourth derived state
 # The owner segment carries no slashes; the branch name after it may (feature/p/1-x).
 _MERGE_BRANCH_RE = re.compile(r"^Merge branch '([^']+)'")
 _MERGE_PR_RE = re.compile(r"^Merge pull request #\d+ from [^/\s]+/(\S+)")
+# Forgejo and Gitea "Create a merge commit" (task tooling/104, issue #120):
+# the title in quotes, then the reference, then the head branch. Greedy on
+# the title, so an apostrophe or a (#12)-like reference inside it does not
+# cut the subject short; the head goes to match_branch like any other.
+_MERGE_FORGE_PR_RE = re.compile(r"^Merge pull request '.*' \(#\d+\) from (\S+)(?: into \S+)?$")
 
 # Task tooling/64: a commit declares its task with a Task: trailer — the squash
 # bridge (the forge's squash kills the branch name) and the hardening against
@@ -34,13 +39,20 @@ _MERGE_PR_RE = re.compile(r"^Merge pull request #\d+ from [^/\s]+/(\S+)")
 _TRAILER_RE = re.compile(r"^Task:\s*([a-z0-9_]+)/(\d+)\s*$")
 
 
-def branch_from_merge_subject(subject: str) -> str | None:
-    m = _MERGE_BRANCH_RE.match(subject)
-    if m:
-        return m.group(1)
-    m = _MERGE_PR_RE.match(subject)
-    if m:
-        return m.group(1)
+def branch_from_merge_subject(
+    subject: str, extra_patterns: list[re.Pattern] | None = None
+) -> str | None:
+    """The branch a merge commit delivered: the house shapes first (local
+    merge, GitHub PR, Forgejo/Gitea PR), then [merge] extra_subject_patterns
+    (custom merge-message templates — the config's regexes, each capturing
+    the branch as its first group). None = off-taxonomy, the walk skips."""
+    patterns = [_MERGE_BRANCH_RE, _MERGE_PR_RE, _MERGE_FORGE_PR_RE]
+    if extra_patterns:
+        patterns = patterns + list(extra_patterns)
+    for rx in patterns:
+        m = rx.match(subject)
+        if m:
+            return m.group(1)
     return None
 
 
@@ -140,7 +152,7 @@ def compute(
             continue  # the integration branch may not exist yet
         for line in merges:  # newest first
             sha, subject = line.split("\x1f", 1)
-            branch = branch_from_merge_subject(subject)
+            branch = branch_from_merge_subject(subject, cfg.merge_extra_patterns)
             if not branch:
                 continue
             m = cfg.match_branch(branch)
