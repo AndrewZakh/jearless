@@ -155,10 +155,12 @@ def live_bars(cwd: Path, cfg: config.Config, reg: registry.Registry, remote: str
 
 
 def _sanitize(label: str) -> str:
-    """For QUOTED mermaid labels (the kanban cards): commas, colons and
-    newlines go; parens, brackets, braces and quotes survive as literal
-    text inside the quotes."""
-    return re.sub(r"[:,\n]", " ", label).strip()
+    """For QUOTED mermaid labels (the kanban cards): commas, colons,
+    newlines AND the structural charset go — the v11 kanban lexer breaks on
+    parens/braces/brackets even INSIDE quoted labels (the owner's render,
+    2026-12-22), so quoting alone is not enough. The full text lives in
+    the registry and the PR bodies; the board is a view."""
+    return re.sub(r"[:,\n(){}\[\]\"]", " ", label).strip()
 
 
 def _sanitize_plain(label: str) -> str:
