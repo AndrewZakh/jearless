@@ -39,8 +39,26 @@ from jearless.errors import JearlessError
 PXH = 44
 PAD_MIN = 60
 DAY_NAMES = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
-_PALETTE = ["var(--blue)", "var(--green)", "var(--yellow)", "var(--muted-foreground)"]
 
+# The standalone-self-containment contract (task tooling/106): the output
+# opens in a bare browser too — every var() carries an inline fallback
+# (github-light palette), so no host theme is required. An embedded host
+# panel overrides via its own vars: the nearest definition wins.
+_CALENDAR_FALLBACKS = {
+    "--card": "#ffffff",
+    "--foreground": "#1f2328",
+    "--muted": "#f6f8fa",
+    "--muted-foreground": "#57606a",
+    "--border": "#d0d7de",
+    "--blue": "#0969da",
+    "--green": "#1a7f37",
+    "--yellow": "#9a6700",
+}
+_PALETTE = [
+    f"var({name}, {fallback})"
+    for name, fallback in _CALENDAR_FALLBACKS.items()
+    if name in ("--blue", "--green", "--yellow", "--muted-foreground")
+]
 _CALENDAR_CSS = """
 #jcal, #jcal * { box-sizing: border-box; }
 #jcal { font: 13px/1.35 system-ui, sans-serif; color: var(--foreground); }
@@ -90,6 +108,11 @@ _CALENDAR_CSS = """
 #jcal .tip a { color: var(--blue); }
 #jcal .foot { margin-top: 10px; font-size: 11px; color: var(--muted-foreground); }
 """.replace("@PXH", str(PXH))
+_CALENDAR_CSS = re.sub(
+    r"var\((--[a-z-]+)\)",
+    lambda m: f"var({m.group(1)}, {_CALENDAR_FALLBACKS[m.group(1)]})",
+    _CALENDAR_CSS,
+)
 
 
 def md_lite_html(text: str) -> str:

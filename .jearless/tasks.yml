@@ -512,6 +512,15 @@ tasks:
         the ride-success and the staged-fallback receipts both carry the merge-first
         guidance with the exact take command'
       story_points: 1
+    - id: 106
+      summary: "calendar standalone render — the css leaned on host theme vars
+        (var(--card) etc with no fallback and no definitions in the produced
+        file): opened in a standalone browser the calendar renders with no background,
+        colors or borders (the owner's render report, 2026-12-11); every var
+        gains an inline fallback (github-light palette) — a standalone browser
+        renders self-contained, an embedded host panel still overrides via its
+        own vars"
+      story_points: 1
   avh:
     - id: 1
       summary: "Branch class matches several remote branches — resolution warns
