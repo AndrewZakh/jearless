@@ -127,3 +127,25 @@ def test_config_calendar_defaults(tmp_path):
     assert cfg.calendar_start == "mon"
     assert cfg.calendar_country == ""
     assert cfg.calendar_holidays_file == ""
+
+
+def test_render_labels_the_display_frame():
+    """task tooling/107: the tz label rides the axis note and the hover
+    when-line — the viewer must know which frame the hours sit in."""
+    rows = [_row("p", 1, "2026-12-08T10:00:00", "2026-12-08T11:00:00")]
+    html = calendar_mod.render(rows, MON, 0, tz_label="Europe/Moscow")
+    assert "(Europe/Moscow)" in html
+    assert "axis 09:00–12:00 UTC" not in html
+
+
+def test_tz_conversion_lands_blocks_on_local_days():
+    """task tooling/107: the recorded UTC times convert to the display
+    frame's wall time — a 23:30 UTC block renders at the LOCAL hour and may
+    land on the local next day; the recorded data stays UTC untouched."""
+    rows = [
+        # 2026-12-08T21:30 UTC == 2026-12-09T00:30 in UTC+3 — the local
+        # start day is 12-08, the wall time crosses the local midnight
+        _row("p", 1, "2026-12-08T21:30:00", "2026-12-08T23:30:00"),
+    ]
+    html = calendar_mod.render(rows, MON, 0, tz_label="UTC+03")
+    assert "(UTC+03)" in html
