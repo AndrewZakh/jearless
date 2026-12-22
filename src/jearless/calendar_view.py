@@ -196,9 +196,10 @@ def load_holidays(cwd: Path, cfg: config.Config) -> tuple[dict, set]:
 
 def render(rows: list[dict], week_start: datetime, start_weekday: int,
            holidays: dict | None = None, working: set | None = None,
-           participants: dict | None = None) -> str:
+           participants: dict | None = None, tz_label: str = "UTC") -> str:
     """The pure renderer: export-style rows in, the calendar html out.
-    Offline and deterministic — tests drive this directly."""
+    Offline and deterministic — tests drive this directly. The rows' times
+    are already in the display frame (the conversion happens upstream)."""
     holidays = holidays or {}
     working = working or set()
     participants = participants or {}
@@ -262,11 +263,12 @@ def render(rows: list[dict], week_start: datetime, start_weekday: int,
                      f'<b>{key}</b>{ovf}<span class="chip">{pts or ""}pt</span>'
                      f'<i>{html_lib.escape(summary)}</i>'
                      f'<div class="tip"><h4>{key} · {pts or "?"}pt</h4>'
-                     f'<p class="when">time: {a.strftime("%H:%M")}–{b.strftime("%H:%M")}{ovf} (UTC)</p>'
+                     f'<p class="when">time: {a.strftime("%H:%M")}–{b.strftime("%H:%M")}{ovf} ({html_lib.escape(tz_label)})</p>'
                      f'<p class="who">who: {html_lib.escape(who)}</p>{tip}</div></div>')
         body += "</div>"
 
-    axis_note = (f"axis {lo // 60:02d}:{lo % 60:02d}–{hi // 60:02d}:{hi % 60:02d} UTC "
+    axis_note = (f"axis {lo // 60:02d}:{lo % 60:02d}–{hi // 60:02d}:{hi % 60:02d} "
+                 f"{html_lib.escape(tz_label)} "
                  "(auto-envelope — the data draws its own window)")
     return (f'<h3>{week_label} '
             f'<span class="utc">{axis_note}</span></h3>'
@@ -278,13 +280,20 @@ def _dt(s: str | None) -> datetime | None:
 
 
 def run(cwd: Path, date: str | None = None, start: str | None = None,
-        output: str | None = None, remote: str = "origin") -> int:
+        output: str | None = None, remote: str = "origin",
+        tz: str = "local") -> int:
     """The cli entry. The week renders from the join (the export rows) and
     the report attribution; the fetch is best effort — offline the view is
     as fresh as the last fetch, said aloud. The output is stdout by
-    default; a path is the human's conscious choice (tooling/76)."""
+    default; a path is the human's conscious choice (tooling/76).
+
+    The display frame (task tooling/107): the recorded UTC times convert to
+    the target zone's wall time before rendering — 'local' (the computer's
+    zone) by default, --tz pins anything ('UTC', 'UTC+03', IANA names).
+    The recorded data stays UTC untouched; the header names the frame."""
     from jearless import export as export_mod
     from jearless import report as report_mod
+    from jearless import tzspec
 
     cfg = config.load(cwd)
     start = start or cfg.calendar_start
@@ -296,6 +305,7 @@ def run(cwd: Path, date: str | None = None, start: str | None = None,
     except ValueError as exc:
         raise JearlessError(f"--date: {exc}") from exc
     week_start = day - timedelta(days=(day.weekday() - start_weekday) % 7)
+    tzobj = tzspec.resolve(tz)
 
     try:
         gitwrap.run(["fetch", "--quiet", remote], cwd)
@@ -303,6 +313,11 @@ def run(cwd: Path, date: str | None = None, start: str | None = None,
         print(f"jear: cannot fetch '{remote}' — the calendar is as fresh as "
               f"the last fetch ({exc})", file=sys.stderr)
     rows = export_mod._rows(cwd, cfg, remote)
+    for row in rows:
+        for field in ("taken_at", "merged_at"):
+            when = _dt(row.get(field))
+            if when:
+                row[field] = tzspec.to_zone(when, tzobj).isoformat()
     refs = cfg.integration_refs(cwd, remote)
     first_sha, _branch, _ret, _tot, _fix = report_mod._task_merges(cwd, cfg, None, refs)
     participants: dict[tuple[str, int], list[str]] = {}
@@ -315,16 +330,18 @@ def run(cwd: Path, date: str | None = None, start: str | None = None,
         participants[key] = [n for n, _c in Counter(names).most_common()]
 
     holidays, working = load_holidays(cwd, cfg)
-    html = render(rows, week_start, start_weekday, holidays, working, participants)
+    html = render(rows, week_start, start_weekday, holidays, working, participants,
+                  tz_label=tz)
     html = ('<div id="jcal"><style>' + _CALENDAR_CSS + "</style>"
-            '<h2>jearless — календарь-неделька (times as recorded, UTC)</h2>'
+            f'<h2>jearless — календарь-неделька (times in {html_lib.escape(tz)}, '
+            'recorded as UTC by git/forge)</h2>'
             + html +
             '<div class="foot">Блок = задача от <b>taken</b> до <b>merged</b> — '
-            'времена событий, как их записал git/forge (UTC): отметки событий, '
-            'не «часы работы человека». Ось — авто-огибающая по данным. Hover: '
-            'поинты, участники, md-lite описание. Выходные затемнены; праздники — '
-            '[calendar] holidays_file (команда) и/или country (опциональный пакет '
-            'holidays). ⏵ — интервал уходит за полночь.</div></div>')
+            'времена событий в выбранном фрейме (запись — всегда UTC): отметки '
+            'событий, не «часы работы человека». Ось — авто-огибающая по данным. '
+            'Hover: поинты, участники, md-lite описание. Выходные затемнены; '
+            'праздники — [calendar] holidays_file (команда) и/или country '
+            '(опциональный пакет holidays). ⏵ — интервал уходит за полночь.</div></div>')
     if output:
         Path(output).write_text(html, encoding="utf-8")
         print(f"calendar -> {output}")

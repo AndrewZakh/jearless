@@ -85,6 +85,9 @@ def build_parser() -> argparse.ArgumentParser:
                    help="the week start (default: [calendar] start, mon)")
     p.add_argument("--output", default=None, metavar="FILE",
                    help="write the html here (default: stdout)")
+    p.add_argument("--tz", default="local", metavar="TZ",
+                   help="the display frame: local (default), UTC, UTC+03 or "
+                   "an IANA name (task tooling/107)")
     p.add_argument("--remote", default="origin")
 
     p = sub.add_parser("ci", help="the CI-config fence: the canonical compare (task tooling/99)")
@@ -255,7 +258,8 @@ def main(argv: list[str] | None = None) -> int:
             return 0
         if args.command == "calendar":
             return calendar_mod.run(cwd, date=args.date, start=args.start,
-                                    output=args.output, remote=args.remote)
+                                    output=args.output, remote=args.remote,
+                                    tz=args.tz)
         if args.command == "ci":
             return ci_mod.run(args.file_a, args.file_b)
         if args.command == "describe":
