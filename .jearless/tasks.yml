@@ -512,6 +512,15 @@ tasks:
         the ride-success and the staged-fallback receipts both carry the merge-first
         guidance with the exact take command'
       story_points: 1
+    - id: 104
+      summary: "state: a task delivered by a Forgejo/Gitea pull request stays
+        in progress — branch_from_merge_subject knows two subject shapes (local
+        merge, GitHub PR) and Forgejo's 'Create a merge commit' (title in quotes,
+        then the reference, then the head) is a third it never parsed (issue
+        #120); the forge shape becomes a built-in third, and [merge] extra_subject_patterns
+        opens the door to custom merge-message templates — every caller already
+        funnels through the one function"
+      story_points: 2
     - id: 106
       summary: "calendar standalone render — the css leaned on host theme vars
         (var(--card) etc with no fallback and no definitions in the produced
