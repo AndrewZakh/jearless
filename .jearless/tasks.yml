@@ -531,6 +531,146 @@ tasks:
         (event marks, never worked-hours); the recorded data remains UTC
         untouched
       story_points: 2
+    - id: 108
+      summary: release notes from git history — jear changelog --latest
+        prints what shipped between the last two tags (the delivered
+        tasks, derived from the merges and the registry at the tag);
+        finalize carries the same text in the annotated tag and the CI job
+        opens the release page from it on the tag push (the GitHub job
+        here, a GitLab recipe in the cookbook); release-branch and
+        trunk-sync merges stop counting as off-taxonomy holes — they are
+        bookkeeping; the stored CHANGELOG.md section is only a printout
+        and goes stale on a late merge into the release branch (v1.21.18
+        missed tooling-105's structural strip)
+      description: |-
+        The release notes derive from git history — the owner's call
+        (2026-12-23): the history of PRs and MRs is itself the changelog, and
+        the stored CHANGELOG.md section is only a printout of it. One command
+        answers "what changed": `jear changelog`, extended — no second front
+        door.
+
+        Why not the file section: the section is frozen when the artifacts are
+        committed on the release branch, and a later "merge main into release"
+        leaves it stale. v1.21.18 shipped tooling-105's structural strip fix
+        (PR #126) while its section — and the release page built from that
+        section — did not mention it. The dry run over all 22 tags: 20
+        releases match the file, v1.21.18 lacks one entry in the file, v1.13.3
+        lists tooling-74 twice and tooling-75 before its own fix.
+
+        `--latest`, the sugar:
+
+        - the range between the last two tags: the newest tag reachable from
+          HEAD and the newest tag reachable from its parent (ancestry, the git
+          describe way; on the 22 tags it equals the date order);
+
+        - on a tag's checkout it prints that tag's own notes — one command for
+          CI and for the backfill;
+
+        - the first tag: the whole history up to it (the prepare step's
+          precedent); no tag at all: a loud error;
+
+        - together with --from/--to: a refusal.
+
+        The renderer rule — a release's own merges are bookkeeping, not holes:
+
+        - a trunk-sync merge (its second parent sits on the trunk's
+          first-parent line) passes silently — by topology, robust to
+          hand-written subjects;
+
+        - a merge naming a release/… branch passes silently — the tooling/77
+          precedent for registry rides;
+
+        - the facts (2026-12-23): in the last six releases every "off-taxonomy
+          hole" is bookkeeping — six release PR merges and three trunk syncs;
+          real holes: none.
+
+        The notes form — a flag on the same command: no `# Changelog` and
+        `## <tag>` title lines, the marker lines as footnotes. One function,
+        three consumers: the GitHub job, the GitLab recipe, the annotation
+        finalize writes. The compare link stays in the job — forge URLs never
+        enter the tool.
+
+        Deliverables:
+
+        - `jear changelog`: --latest, the bookkeeping rule, the notes form;
+
+        - finalize: the annotation carries the derived notes (no gh, no file
+          parsing);
+
+        - publish.yml: a separate `notes` job on the tag push (contents:
+          write; skips an existing page; loud when the range is empty);
+
+        - COOKBOOK: "The release page — GitLab" recipe (the release keyword);
+
+        - docs: the release section of README and COOKBOOK,
+          .jearless/release.md, a manifest decision row;
+
+        - the backfill: the release pages of the old tags, built from history
+          (--latest=false).
+      story_points: 3
+    - id: 109
+      summary: "jear never opens its PR or MR on any forge, on both call sites:
+        release — _open_pr hands gh to gitwrap, which prepends git (it runs
+        `git gh pr create …`), git fails and every prepare prints 'open the
+        PR by hand'; registry rides — since tooling/97 the PR base is origin/main,
+        a remote ref, which GitHub refuses ('Base ref must be a branch'). The
+        tests replace _open_pr wholesale and never see it. Fix: both go through
+        forge.open_pr with the trunk's branch name; the manual hint stays the
+        fallback"
+      description: |-
+        Found 2026-12-23 during the release-notes design talk. Two defects,
+        one family: the forge transport never receives a request it can carry,
+        so jear opens no PR or MR on any forge, on both call sites. Reproduced
+        the same day without side effects.
+
+        1. Release. `jear release` (prepare) always ends with "open the PR by
+           hand: release/<tag> -> main" — on GitHub with gh installed and
+           authenticated, and on every other forge. The README promises the
+           opposite. Cause: release._open_pr hands `gh pr create …` to
+           gitwrap.out, and gitwrap prepends `git` to everything (it runs
+           ["git", *args]). The real command is `git gh pr create …`, and git
+           answers "git: 'gh' is not a git command". git exits non-zero, the
+           GitError is caught, the hint prints. forge.py's docstring records
+           this trap as tooling/53's founding lesson — but release kept a
+           "plain transport" of its own.
+
+        2. Registry rides, since tooling/97 (2026-12-10). `jear add` prints
+           "open the PR by hand: registry/<project>/<id> -> origin/main".
+           Cause: add passes base=origin/<trunk> to forge.add_ride — right for
+           judging and forking from the remote truth, wrong as a PR base.
+           GitHub refuses a remote ref: "Base ref must be a branch
+           (createPullRequest)"; the GitLab MR would get the same invalid
+           target. The trunk's branch name already arrives as add_ride's
+           `trunk` argument — unused.
+
+        Why the tests are green: test_release replaces `_open_pr` wholesale
+        with a lambda returning a URL; the ride tests replace forge.open_pr
+        without asserting its base. The transports themselves are never
+        exercised.
+
+        The fix:
+
+        - release.run calls forge.open_pr with the trunk's branch name — the
+          transport the registry rides use: GitHub via gh, GitLab via the MR
+          API (GL_TOKEN plus the CI variables in the environment); None stays
+          the manual hint;
+
+        - `_open_pr` is gone: no second transport to drift;
+
+        - forge.add_ride opens the ride's PR against `trunk`, not `base`; the
+          hint names the same;
+
+        - the tests go through the real seam: forge.open_pr is what gets
+          replaced and asserted on (the exact arguments, base included), plus
+          a test pinning that release never hands a non-git command to
+          gitwrap.
+
+        How to verify: `jear release` on a synced trunk prints `PR: <url>`
+        when gh is authenticated, and the hint otherwise; `jear add` prints
+        `PR: <url>` for a fresh registry ride instead of the hint; on GitLab
+        the MR opens when GL_TOKEN, CI_API_V4_URL and CI_PROJECT_ID are
+        exported.
+      story_points: 1
   avh:
     - id: 1
       summary: "Branch class matches several remote branches — resolution warns

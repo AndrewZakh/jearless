@@ -1,6 +1,7 @@
 import pytest
 
 from jearless import doctor as doctor_mod
+from jearless import forge as forge_mod
 from jearless import gitwrap
 from jearless import release as release_mod
 from jearless.errors import JearlessError
@@ -26,6 +27,15 @@ def repo(origin_and_clone):
     gitwrap.run(["commit", "-q", "-m", "registry"], clone)
     gitwrap.run(["push", "-q", "-u", "origin", "main"], clone)
     return clone
+
+
+@pytest.fixture(autouse=True)
+def _forge_manual_mode(monkeypatch):
+    """Every release test runs the forge in manual mode — no gh on the
+    machine, no network. The one test that verifies the PR ride replaces it
+    (task tooling/109: the seam is forge.open_pr, never a release-private
+    helper — replacing the helper hid the dead transport for good)."""
+    monkeypatch.setattr(forge_mod, "open_pr", lambda *a, **k: None)
 
 
 def _merge_branch(clone, branch: str, committer: str):
@@ -136,9 +146,17 @@ def test_release_runs_on_trunk_only(repo):
 
 def test_two_phase_release(repo, monkeypatch, capsys):
     """task tooling/51: prepare rides a branch, finalize tags the merge commit."""
-    monkeypatch.setattr(release_mod, "_open_pr", lambda *a, **k: "https://example/pr/1")
+    opened = []
+    monkeypatch.setattr(
+        forge_mod, "open_pr", lambda *a, **k: opened.append((a, k)) or "https://example/pr/1"
+    )
     _merge_branch(repo, "feature/p/1-first", "2026-11-02T10:00:00")
     assert release_mod.run(repo) == 0  # PREPARE
+    # task tooling/109: the PR rides the forge transport, based on the trunk's
+    # BRANCH NAME — the seam the registry rides already use
+    [(args, kwargs)] = opened
+    assert args[1:4] == ("main", "release/v0.1.0", "Release v0.1.0")
+    assert kwargs == {} and args[4].startswith("Release v0.1.0:")
     out = capsys.readouterr().out
     assert "release v0.1.0: artifacts on release/v0.1.0" in out
     assert "--finalize v0.1.0" in out and "https://example/pr/1" in out
@@ -166,6 +184,33 @@ def test_two_phase_release(repo, monkeypatch, capsys):
     assert "refs/tags/v0.1.0" in gitwrap.out(["ls-remote", "--tags", "origin"], repo)
     assert gitwrap.out(["status", "--porcelain"], repo) == ""
     assert doctor_mod.run(repo) == 0  # the artifacts remain sanctioned on main
+
+
+def test_release_pr_manual_hint_names_the_trunk(repo, capsys):
+    """No forge, no auth, no network — the flow survives with the hint (the
+    constitution keeps the manual door), and the hint names the real base."""
+    _merge_branch(repo, "feature/p/1-first", "2026-11-02T10:00:00")
+    assert release_mod.run(repo) == 0
+    assert "open the PR by hand: release/v0.1.0 -> main" in capsys.readouterr().out
+
+
+def test_release_never_hands_a_non_git_command_to_gitwrap(repo, monkeypatch):
+    """task tooling/109's founding trap: release handed `gh` to gitwrap,
+    which prepends `git` — the real command was `git gh pr create …`, git
+    failed, and every prepare printed the hint while gh sat authenticated.
+    Nothing but git enters gitwrap from the release flow."""
+    seen = []
+    real_out, real_run = gitwrap.out, gitwrap.run
+    monkeypatch.setattr(
+        gitwrap, "out", lambda args, cwd, env=None: seen.append(args) or real_out(args, cwd, env)
+    )
+    monkeypatch.setattr(
+        gitwrap, "run", lambda args, cwd, env=None: seen.append(args) or real_run(args, cwd, env)
+    )
+    _merge_branch(repo, "feature/p/1-first", "2026-11-02T10:00:00")
+    assert release_mod.run(repo) == 0
+    assert seen, "the release flow runs git"
+    assert all(args[0] != "gh" for args in seen), [args for args in seen if args[0] == "gh"]
 
 
 def test_finalize_requires_landed_artifacts(repo):

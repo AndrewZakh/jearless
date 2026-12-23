@@ -2,9 +2,10 @@
 
 PREPARE (`jear release [--tag TAG]`): cut release/<tag>, commit the artifacts
 (changelog section, timeline snapshot, PM report) on that branch, push it and
-open the PR (gh when available — a manual hint otherwise). FINALIZE (`jear
-release --finalize <tag>`): after the PR merges, the annotated tag lands on
-the origin tip — the merge commit — and is pushed. Nothing automatic writes
+open the PR through the forge transport — gh on GitHub, the MR API on GitLab,
+a manual hint otherwise (task tooling/109). FINALIZE (`jear release
+--finalize <tag>`): after the PR merges, the annotated tag lands on the
+origin tip — the merge commit — and is pushed. Nothing automatic writes
 main, now without a single exception. The tag defaults to the flow version
 from env.yml.
 """
@@ -13,7 +14,7 @@ from pathlib import Path
 
 from ruamel.yaml import YAML
 
-from jearless import changelog, config, gitwrap, timeline
+from jearless import changelog, config, forge, gitwrap, timeline
 from jearless import report as report_mod
 from jearless.errors import JearlessError
 from jearless.registry import HOMEDIR
@@ -102,24 +103,6 @@ def _checklist(cwd: Path) -> None:
         print(_FALLBACK_HINT)
 
 
-def _open_pr(cwd: Path, tag: str, branch: str, trunk: str) -> str | None:
-    """gh when available; a manual hint otherwise. The labels-and-tokens polish
-    is tooling/53's land — this is the plain transport."""
-    try:
-        url = gitwrap.out(
-            [
-                "gh", "pr", "create",
-                "--base", trunk, "--head", branch,
-                "--title", f"Release {tag}",
-                "--body", f"Release {tag}: the artifacts ride the PR — nothing automatic writes main (task tooling/51).",
-            ],
-            cwd,
-        )
-        return url.strip() or None
-    except (gitwrap.GitError, FileNotFoundError):
-        return None
-
-
 def run(cwd: Path, tag: str | None = None, remote: str = "origin") -> int:
     """PREPARE: the artifacts ride a release branch; main is untouched."""
     cfg = config.load(cwd)
@@ -143,7 +126,18 @@ def run(cwd: Path, tag: str | None = None, remote: str = "origin") -> int:
         raise
     gitwrap.run(["checkout", "-q", cfg.trunk_ref], cwd)
 
-    pr = _open_pr(cwd, tag, branch, cfg.trunk_ref)
+    # task tooling/109: the PR rides the forge transport, based on the trunk's
+    # BRANCH NAME. release used to keep a "plain transport" of its own — `gh`
+    # handed to gitwrap, which prepends `git` — so the real command was
+    # `git gh pr create …` and every prepare printed the hint while gh sat
+    # authenticated.
+    pr = forge.open_pr(
+        cwd,
+        cfg.trunk_ref,
+        branch,
+        f"Release {tag}",
+        f"Release {tag}: the artifacts ride the PR — nothing automatic writes main (task tooling/51).",
+    )
     print(f"release {tag}: artifacts on {branch} — merge the PR, then: jear release --finalize {tag}")
     print(f"PR: {pr}" if pr else f"open the PR by hand: {branch} -> {cfg.trunk_ref}")
     return 0

@@ -7,7 +7,8 @@ the flow survives (the constitution keeps the manual door).
 
 The transport deliberately does NOT go through gitwrap: gh/glab/curl are not
 git, and gitwrap prepends `git` to everything it runs — that is why release's
-auto-PR was silent on GitHub until now (task tooling/53's founding lesson).
+auto-PR was silent on GitHub until it joined this transport (task tooling/53's
+founding lesson, paid off by tooling/109).
 """
 
 import json
@@ -159,6 +160,10 @@ def add_ride(
     branch's own version of the file. Returns True when the ride pushed.
     False = manual territory (no forge, an unreachable remote, a failed
     push) — the caller writes and stages the edit itself.
+
+    `base` is the REMOTE trunk the ride judges and forks from (tooling/97);
+    `trunk` is the trunk's branch name — the pull request's base (task
+    tooling/109: the two roles parted when a remote ref reached gh).
     """
     if not gitwrap.is_repo(cwd):
         return False
@@ -254,8 +259,8 @@ def add_ride(
                 pass
         return False
     if fresh:
-        url = open_pr(cwd, base, branch, title, body, labels=(label,))
-        print(f"PR: {url}" if url else f"open the PR by hand: {branch} -> {base}")
+        url = open_pr(cwd, trunk, branch, title, body, labels=(label,))
+        print(f"PR: {url}" if url else f"open the PR by hand: {branch} -> {trunk}")
     else:
         # tooling/96 (issue #93): jear cannot see whether a pull request is
         # open — say only what the transport knows.
