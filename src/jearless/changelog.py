@@ -275,11 +275,18 @@ def render(
     if others:
         lines.append(group.format("Other"))
         lines.extend(f"- {line}" for _, line in others)
+    footers = []
     if skipped:
         text = f"{skipped} off-taxonomy merge(s) skipped — the visible hole (README)"
-        lines.append(_marker(text, notes))
+        footers.append(text)
     if remerged:
         text = f"{remerged} re-merge(s) collapsed — a task ships in the version of its first merge"
+        footers.append(text)
+    for text in footers:
+        if notes:
+            # a footer is a paragraph of its own: glued to the last list item,
+            # markdown reads it as part of that entry (the v1.22.19 page)
+            lines.append("")
         lines.append(_marker(text, notes))
     return "\n".join(lines) + "\n"
 
