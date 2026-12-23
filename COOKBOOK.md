@@ -165,20 +165,22 @@ release-notes:
   script:
     - PREV=$(git describe --tags --abbrev=0 "$CI_COMMIT_TAG^" 2>/dev/null || true)
     - jear changelog --latest --notes > notes.md
-    - '[ -n "$PREV" ] && echo "**Full changelog**: $CI_PROJECT_URL/-/compare/$PREV...$CI_COMMIT_TAG" >> notes.md'
+    - 'if [ -n "$PREV" ]; then echo ""; echo "**Full changelog**: $CI_PROJECT_URL/-/compare/$PREV...$CI_COMMIT_TAG" >> notes.md; fi'
   release:
     tag_name: $CI_COMMIT_TAG
     name: "Release $CI_COMMIT_TAG"
     description: notes.md
 ```
 
-The compare link is composed from the forge's own variables — forge URLs
-never enter the tool. What is instance-specific and must be verified on the
-first real release: the `release-cli` image (mirror it into the house
-registry when the instance cannot reach the upstream one, or call the
-Releases API with a project token instead), the `description: <file>` form,
-a shallow runner clone (`GIT_DEPTH` — the tags must be fetched), and the
-jearless version in the pipeline (`--latest` needs this one).
+The compare link is a paragraph of its own after the notes — the blank line
+matters, or markdown glues the link to the last entry — and it is composed
+from the forge's own variables: forge URLs never enter the tool. What is
+instance-specific and must be verified on the first real release: the
+`release-cli` image (mirror it into the house registry when the instance
+cannot reach the upstream one, or call the Releases API with a project
+token instead), the `description: <file>` form, a shallow runner clone
+(`GIT_DEPTH` — the tags must be fetched), and the jearless version in the
+pipeline (`--latest` needs this one).
 
 ### Backfilling old tags
 

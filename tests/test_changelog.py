@@ -295,9 +295,15 @@ def test_notes_form_has_no_title_lines_and_footers_as_notes(history, capsys):
     its shape (the test above pins the `# 1 off-taxonomy …` line)."""
     clone = history
     _merge_branch(clone, "feature/p/1-first", "Merge branch 'feature/p/1-first'")
+    _remerge_branch(clone, "feature/p/1-first")  # a collapsed re-merge: the second footer
     _merge_branch(clone, "docs/readme", "Merge branch 'docs/readme'")  # a real hole stays honest
     assert changelog_mod.run(clone, notes=True) == 0
     out = capsys.readouterr().out
     assert out.startswith("## Added\n- p-1: first task\n")
     assert "# Changelog" not in out and "## Unreleased" not in out
-    assert "> _1 off-taxonomy merge(s) skipped — the visible hole (README)_\n" in out
+    # each footer is a paragraph of its own — never glued to the entry above
+    # nor to the footer before it (the v1.22.19 page carried its link glued)
+    assert out.endswith(
+        "\n\n> _1 off-taxonomy merge(s) skipped — the visible hole (README)_"
+        "\n\n> _1 re-merge(s) collapsed — a task ships in the version of its first merge_\n"
+    )
