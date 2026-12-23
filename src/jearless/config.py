@@ -2,7 +2,7 @@
 
 import re
 import tomllib
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 
 from jearless import gitwrap
@@ -46,6 +46,7 @@ class Config:
     integration_ref: str = ""  # e.g. "release-s{n}" — GitFlow mode (task tooling/32); "" = trunk
     trunk_ref: str = DEFAULT_TRUNK_REF  # e.g. "master" (task tooling/33)
     work_pattern: str = DEFAULT_WORK_PATTERN  # the work-branch template (task tooling/90)
+    merge_extra_patterns: list[re.Pattern] = field(default_factory=list)  # custom merge-subject shapes (task tooling/104)
     calendar_start: str = "mon"  # the calendar week start: mon|sun (task tooling/100)
     calendar_country: str = ""  # state holidays via the optional `holidays` extra (tooling/100)
     calendar_holidays_file: str = ""  # the team's own calendar: holidays + working_days (tooling/100)
@@ -226,6 +227,22 @@ def load(cwd: Path) -> Config:
     if not isinstance(trunk_ref, str) or not re.fullmatch(r"[A-Za-z0-9/_.-]+", trunk_ref):
         raise ConfigError("[git] trunk_ref must be a branch-name string")
     sections = {**DEFAULT_SECTIONS, **changelog.get("sections", {})}
+    merge_cfg = data.get("merge", {})
+    merge_extra = merge_cfg.get("extra_subject_patterns", [])
+    if not isinstance(merge_extra, list) or not all(isinstance(x, str) for x in merge_extra):
+        raise ConfigError("[merge] extra_subject_patterns must be a list of regex strings")
+    merge_extra_patterns = []
+    for rx_text in merge_extra:
+        try:
+            compiled = re.compile(rx_text)
+        except re.error as exc:
+            raise ConfigError(f"[merge] extra_subject_patterns: regex does not compile: {exc}") from exc
+        if compiled.groups < 1:
+            raise ConfigError(
+                f"[merge] extra_subject_patterns: {rx_text!r} must capture the branch "
+                "as its first group"
+            )
+        merge_extra_patterns.append(compiled)
     calendar_cfg = data.get("calendar", {})
     calendar_start = calendar_cfg.get("start", "mon")
     if calendar_start not in ("mon", "sun"):
@@ -266,4 +283,5 @@ def load(cwd: Path) -> Config:
         calendar_start=calendar_start,
         calendar_country=calendar_country,
         calendar_holidays_file=calendar_holidays_file,
+        merge_extra_patterns=merge_extra_patterns,
     )

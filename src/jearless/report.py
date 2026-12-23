@@ -34,7 +34,7 @@ def _task_merges(cwd: Path, cfg: config.Config, from_tag: str | None, to_ref: st
     shipped_before: set[tuple[str, int]] = set()
     if from_tag:
         for subject in gitwrap.lines(["log", from_tag, "--merges", "--format=%s"], cwd):
-            branch = state.branch_from_merge_subject(subject)
+            branch = state.branch_from_merge_subject(subject, cfg.merge_extra_patterns)
             m = cfg.match_branch(branch) if branch else None
             if m:
                 shipped_before.add((m.group("project"), int(m.group("num"))))
@@ -52,7 +52,7 @@ def _task_merges(cwd: Path, cfg: config.Config, from_tag: str | None, to_ref: st
     # on top, which let a later fix occupy the first-arrival slot of its feature
     for line in gitwrap.lines(["log", "--topo-order", "--reverse", *rev_range, "--merges", "--format=%H%x1f%s"], cwd):
         sha, subject = line.split("\x1f", 1)
-        branch = state.branch_from_merge_subject(subject)
+        branch = state.branch_from_merge_subject(subject, cfg.merge_extra_patterns)
         m = cfg.match_branch(branch) if branch else None
         if m and m.group("type") == "registry":
             key = (m.group("project"), int(m.group("num")))

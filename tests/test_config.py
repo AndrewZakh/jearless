@@ -92,3 +92,32 @@ def test_rag_aging_days_validated(tmp_path: Path):
     (tmp_path / ".jearless.toml").write_text('[rag]\naging_days = "3"\n', encoding="utf-8")
     with pytest.raises(ConfigError):
         config.load(tmp_path)
+
+
+def test_merge_extra_subject_patterns(tmp_path: Path):
+    """task tooling/104: custom merge-message templates (a Forgejo instance
+    with its own MERGE_TEMPLATE) — the regexes compile, must capture the
+    branch as the first group, and ride into match resolution."""
+    (tmp_path / ".jearless.toml").write_text(
+        '[merge]\n'
+        "extra_subject_patterns = [\"^Merged PR: (\\\\S+) by \\\\S+$\"]\n",
+        encoding="utf-8",
+    )
+    cfg = config.load(tmp_path)
+    assert cfg.merge_extra_patterns[0].match("Merged PR: feature/p/1-x by vasya").group(1) == "feature/p/1-x"
+
+
+def test_merge_extra_pattern_without_group_rejected(tmp_path: Path):
+    (tmp_path / ".jearless.toml").write_text(
+        '[merge]\nextra_subject_patterns = ["^no captures here$"]\n', encoding="utf-8"
+    )
+    with pytest.raises(ConfigError, match="must capture the branch"):
+        config.load(tmp_path)
+
+
+def test_merge_extra_pattern_broken_regex_rejected(tmp_path: Path):
+    (tmp_path / ".jearless.toml").write_text(
+        '[merge]\nextra_subject_patterns = ["([unclosed"]\n', encoding="utf-8"
+    )
+    with pytest.raises(ConfigError, match="does not compile"):
+        config.load(tmp_path)

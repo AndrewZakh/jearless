@@ -292,3 +292,22 @@ def test_rag_aging_config_turns_yellow_green(board, capsys):
 def test_rag_missing_plan_file_refused(board):
     with pytest.raises(Exception, match="no such plan file"):
         sprint_mod.run(board, rag=str(board / "nope.yml"))
+
+
+def test_forgejo_merge_subjects_parse():
+    """issue #120: Forgejo/Gitea 'Create a merge commit' — the title in
+    quotes, then the reference, then the head branch. Neither legacy shape
+    matches it, so the merge walk skipped such deliveries entirely."""
+    subj = ("Merge pull request 'home/2: sync opens a pull request' (#7) "
+            "from devops/home/2-sync-opens-pr into main")
+    assert state_mod.branch_from_merge_subject(subj) == "devops/home/2-sync-opens-pr"
+
+
+def test_forgejo_subject_with_apostrophe_in_the_title():
+    subj = "Merge pull request 'it's fine' (#7) from devops/x into main"
+    assert state_mod.branch_from_merge_subject(subj) == "devops/x"
+
+
+def test_forgejo_subject_with_pr_reference_inside_the_title():
+    subj = "Merge pull request 'fix (#12) now' (#7) from devops/x into main"
+    assert state_mod.branch_from_merge_subject(subj) == "devops/x"
