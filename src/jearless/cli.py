@@ -158,6 +158,19 @@ def build_parser() -> argparse.ArgumentParser:
     )
     p.add_argument("--from", dest="from_tag", default=None, metavar="TAG")
     p.add_argument("--to", dest="to_tag", default=None, metavar="TAG")
+    p.add_argument(
+        "--latest",
+        action="store_true",
+        help="the last release: the range between the two newest reachable "
+        "tags, ancestry before clocks (task tooling/108)",
+    )
+    p.add_argument(
+        "--notes",
+        action="store_true",
+        help="the release-notes form: no title lines, the groups on top, the "
+        "footers as notes — what the tag annotation and the release page "
+        "carry (task tooling/108)",
+    )
     p.add_argument("--dry-run", action="store_true", help="accepted for symmetry; always dry")
 
     p = sub.add_parser("doctor", help="diagnostics: unattributed commits etc. (Phase 2)")
@@ -273,7 +286,13 @@ def main(argv: list[str] | None = None) -> int:
         if args.command == "sprint":
             return sprint_mod.run(cwd, write=args.write, rag=args.rag)
         if args.command == "changelog":
-            return changelog_mod.run(cwd, from_tag=args.from_tag, to_tag=args.to_tag)
+            return changelog_mod.run(
+                cwd,
+                from_tag=args.from_tag,
+                to_tag=args.to_tag,
+                latest=args.latest,
+                notes=args.notes,
+            )
         if args.command == "doctor":
             if args.acknowledge:
                 return doctor_mod.acknowledge(cwd, args.acknowledge[0], args.acknowledge[1])

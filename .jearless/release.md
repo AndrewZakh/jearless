@@ -10,6 +10,11 @@
    Publisher entry.
 1a. Manual fallback, CI unreachable: `uv build && uv publish` with the API
    token from `~/.pypirc`.
+1b. The release page: the `notes` job of the same workflow derives the notes
+   from history (`jear changelog --latest --notes` on the tag's own tree) and
+   opens the page — check the Releases tab. The tag's annotation carries the
+   same body (finalize wrote it). An existing page is never overwritten; one
+   that must be rebuilt is rebuilt by hand from the same command.
 2. Metadata (pyproject classifiers/urls) changed since the last release?
    Rehearse on TestPyPI first: `uv publish --publish-url https://test.pypi.org/legacy/`
    (separate account/token).
