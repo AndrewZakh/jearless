@@ -521,6 +521,16 @@ tasks:
         opens the door to custom merge-message templates — every caller already
         funnels through the one function"
       story_points: 2
+    - id: 105
+      summary: 'board labels survive the mermaid lexer — an unquoted label died
+        on the characters a summary naturally carries (parens at the kanban
+        lexer, braces at the node-shape syntax, quotes at the string end): the
+        labels ship quoted and strip the structural charset (the v11 kanban
+        lexer breaks on parens even inside quotes); the full text lives in the
+        registry, the board is a view; registered retroactively 2026-12-23 —
+        taken by hand during the board fix, the registration never rode (shipped
+        in v1.21.18: PRs #122 and #126)'
+      story_points: 1
     - id: 106
       summary: "calendar standalone render — the css leaned on host theme vars
         (var(--card) etc with no fallback and no definitions in the produced
