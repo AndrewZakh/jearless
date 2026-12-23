@@ -568,6 +568,32 @@ tasks:
         - docs: the release section of README and COOKBOOK, .jearless/release.md, a manifest decision row;
         - the backfill: the release pages of the old tags, built from history (--latest=false).
       story_points: 3
+    - id: 109
+      summary: "jear never opens its PR or MR on any forge, on both call sites:
+        release — _open_pr hands gh to gitwrap, which prepends git (it runs
+        `git gh pr create …`), git fails and every prepare prints 'open the
+        PR by hand'; registry rides — since tooling/97 the PR base is origin/main,
+        a remote ref, which GitHub refuses ('Base ref must be a branch'). The
+        tests replace _open_pr wholesale and never see it. Fix: both go through
+        forge.open_pr with the trunk's branch name; the manual hint stays the
+        fallback"
+      description: |-
+        Found 2026-12-23 during the release-notes design talk. Two defects, one family: the forge transport never receives a request it can carry, so jear opens no PR or MR on any forge, on both call sites. Reproduced the same day without side effects.
+
+        1. Release. `jear release` (prepare) always ends with "open the PR by hand: release/<tag> -> main" — on GitHub with gh installed and authenticated, and on every other forge. The README promises the opposite. Cause: release._open_pr hands `gh pr create …` to gitwrap.out, and gitwrap prepends `git` to everything (it runs ["git", *args]). The real command is `git gh pr create …`, and git answers "git: 'gh' is not a git command". git exits non-zero, the GitError is caught, the hint prints. forge.py's docstring records this trap as tooling/53's founding lesson — but release kept a "plain transport" of its own.
+
+        2. Registry rides, since tooling/97 (2026-12-10). `jear add` prints "open the PR by hand: registry/<project>/<id> -> origin/main". Cause: add passes base=origin/<trunk> to forge.add_ride — right for judging and forking from the remote truth, wrong as a PR base. GitHub refuses a remote ref: "Base ref must be a branch (createPullRequest)"; the GitLab MR would get the same invalid target. The trunk's branch name already arrives as add_ride's `trunk` argument — unused.
+
+        Why the tests are green: test_release replaces `_open_pr` wholesale with a lambda returning a URL; the ride tests replace forge.open_pr without asserting its base. The transports themselves are never exercised.
+
+        The fix:
+        - release.run calls forge.open_pr with the trunk's branch name — the transport the registry rides use: GitHub via gh, GitLab via the MR API (GL_TOKEN plus the CI variables in the environment); None stays the manual hint;
+        - `_open_pr` is gone: no second transport to drift;
+        - forge.add_ride opens the ride's PR against `trunk`, not `base`; the hint names the same;
+        - the tests go through the real seam: forge.open_pr is what gets replaced and asserted on (the exact arguments, base included), plus a test pinning that release never hands a non-git command to gitwrap.
+
+        How to verify: `jear release` on a synced trunk prints `PR: <url>` when gh is authenticated, and the hint otherwise; `jear add` prints `PR: <url>` for a fresh registry ride instead of the hint; on GitLab the MR opens when GL_TOKEN, CI_API_V4_URL and CI_PROJECT_ID are exported.
+      story_points: 1
   avh:
     - id: 1
       summary: "Branch class matches several remote branches — resolution warns
