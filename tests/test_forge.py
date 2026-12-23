@@ -148,6 +148,25 @@ def test_add_burst_rides_one_branch(repo, monkeypatch, capsys):
     assert "the entry joined the registry ride on registry/p/2" in out
 
 
+def test_add_ride_opens_pr_against_the_trunk_name(repo, monkeypatch):
+    """task tooling/109: the ride judges and forks from the REMOTE trunk
+    (tooling/97) — but a pull request's base is a branch NAME. `origin/main`
+    reached gh since tooling/97 and GitHub refused it ('Base ref must be a
+    branch'), so no registry ride opened its PR on any forge."""
+    import conftest
+    from jearless import add as add_mod
+
+    monkeypatch.setattr(forge_mod, "add_ride", conftest.real_add_ride)
+    opened = []
+    monkeypatch.setattr(
+        forge_mod, "open_pr", lambda *a, **k: opened.append((a, k)) or "https://example/pr/1"
+    )
+    assert add_mod.add(repo, "p", "a riding task", yes=True) == 2
+    [(args, kwargs)] = opened
+    assert args[1:4] == ("main", "registry/p/2", "tasks.yml: p/2 — a riding task")
+    assert kwargs == {"labels": ("registry",)}
+
+
 def test_add_burst_skips_rejected_branches(repo, monkeypatch):
     """A rejected-task branch (registry/p/9-rejected) is closed history: the
     burst does not ride it."""
