@@ -4,6 +4,12 @@
 # environment name (pypi) — a mismatch refuses the upload loudly at PyPI.
 # The local fallback (`uv build && uv publish` with the API token) stays in
 # the release checklist for the day CI is not reachable.
+# The release PAGE (task tooling/108) rides the same tag push in its own job:
+# `jear changelog --latest --notes` derives the notes from git history — never
+# from the stored CHANGELOG.md section, which goes stale on a late merge into
+# the release branch — and gh publishes them. A page is a forge object, not a
+# ref: nothing here writes git, and the tag itself stays finalize's (the human
+# act after the release PR merges).
 name: publish
 
 on:
@@ -27,3 +33,36 @@ jobs:
       - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
       - run: uv build
       - run: uv publish # OIDC via the id-token above; uv detects CI automatically
+
+  # A job of its own: a failed page never blocks the PyPI upload, and vice
+  # versa. A page that already exists is left as it is (a re-run repairs
+  # nothing and must not clobber a hand-edited page); a tag with no range is
+  # loud — `--latest` refuses, the job goes red.
+  notes:
+    if: startsWith(github.ref, 'refs/tags/') # a dispatch run has no tag to describe
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # create the release through the API — git stays untouched
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # --latest walks the tags: the previous one must be here
+      - run: pip install . # the tag's own jearless, as the sprint dashboard does
+      - name: the release notes from history
+        run: jear changelog --latest --notes > notes.md
+      - name: the compare link — the forge's own URL, never the tool's business
+        run: |
+          PREV=$(git describe --tags --abbrev=0 "${GITHUB_REF_NAME}^" 2>/dev/null || true)
+          if [ -n "$PREV" ]; then
+            echo "**Full changelog**: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/compare/$PREV...${GITHUB_REF_NAME}" >> notes.md
+          fi
+      - name: the release page
+        run: |
+          if gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "the release page for $GITHUB_REF_NAME already exists — left as it is"
+            exit 0
+          fi
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" \
+            --title "Release $GITHUB_REF_NAME" --notes-file notes.md

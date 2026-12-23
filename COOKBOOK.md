@@ -122,3 +122,66 @@ done
 The fence runs before the refactor's MR merges; the changelog and release
 discipline around it are the house flow — `jear release` generates the
 changelog at close, and the doctor keeps main's history attributed.
+
+## The release page — the notes derive from history (task tooling/108)
+
+A tag says "Release vX" and nothing else until the notes reach it. They are
+derived, never read back from a file:
+
+```console
+jear changelog --latest --notes > notes.md
+# the last release: the range between the two newest reachable tags,
+# the delivered tasks named by their merges and worded by the registry
+# at that tag. On a tag's own checkout the range is THAT release —
+# one command serves the CI job on a fresh tag and a backfill.
+```
+
+The stored `CHANGELOG.md` section is only a printout of the same derivation:
+it is frozen when the release branch is cut and goes stale the moment main
+is merged into that branch later (v1.21.18 shipped a fix its own section
+never listed). `jear release --finalize` writes this body into the tag's
+annotation; the page below carries the same text.
+
+### GitHub
+
+The live example is this repository's `publish` workflow: a `notes` job
+beside the PyPI upload, on the same tag push. `fetch-depth: 0` (the previous
+tag must be fetched), `pip install .`, the command above, the compare link
+composed from `$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/compare/<prev>...<tag>`,
+then `gh release create <tag> --notes-file notes.md`. An existing page is
+left as it is; a tag with no range fails loudly. The job holds
+`contents: write` and nothing else — a page is a forge object, no ref is
+written, and the tag itself stays `jear release --finalize`'s.
+
+### GitLab
+
+The same body through the `release` keyword, on the tag pipeline:
+
+```yaml
+release-notes:
+  image: registry.gitlab.com/gitlab-org/release-cli:latest
+  rules:
+    - if: $CI_COMMIT_TAG
+  script:
+    - PREV=$(git describe --tags --abbrev=0 "$CI_COMMIT_TAG^" 2>/dev/null || true)
+    - jear changelog --latest --notes > notes.md
+    - '[ -n "$PREV" ] && echo "**Full changelog**: $CI_PROJECT_URL/-/compare/$PREV...$CI_COMMIT_TAG" >> notes.md'
+  release:
+    tag_name: $CI_COMMIT_TAG
+    name: "Release $CI_COMMIT_TAG"
+    description: notes.md
+```
+
+The compare link is composed from the forge's own variables — forge URLs
+never enter the tool. What is instance-specific and must be verified on the
+first real release: the `release-cli` image (mirror it into the house
+registry when the instance cannot reach the upstream one, or call the
+Releases API with a project token instead), the `description: <file>` form,
+a shallow runner clone (`GIT_DEPTH` — the tags must be fetched), and the
+jearless version in the pipeline (`--latest` needs this one).
+
+### Backfilling old tags
+
+Check the tag out, run the same command, publish with `--latest=false` so
+the "Latest" badge stays on the newest release. The old annotations are
+never rewritten — the page is where an old release gets its notes.

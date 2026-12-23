@@ -1,5 +1,6 @@
 import pytest
 
+from jearless import changelog as changelog_mod
 from jearless import doctor as doctor_mod
 from jearless import forge as forge_mod
 from jearless import gitwrap
@@ -79,10 +80,11 @@ def test_first_release(repo, capsys):
 
 
 def _release(repo, tag):
-    """prepare -> PR merge -> finalize, the forge flow (task tooling/51)."""
+    """prepare -> PR merge -> finalize, the forge flow (task tooling/51). The
+    PR merge carries the real forge subject — release/<tag> is bookkeeping."""
     release_mod.run(repo, tag=tag)
     gitwrap.run(["checkout", "-q", "main"], repo)
-    gitwrap.run(["merge", "--no-ff", "-q", "-m", f"Merge pull request #7: release {tag}",
+    gitwrap.run(["merge", "--no-ff", "-q", "-m", f"Merge pull request #7 from AndrewZakh/release/{tag}",
                  f"release/{tag}"], repo)
     gitwrap.run(["push", "-q", "origin", "main"], repo)
     gitwrap.run(["branch", "-q", "-D", f"release/{tag}"], repo)
@@ -211,6 +213,24 @@ def test_release_never_hands_a_non_git_command_to_gitwrap(repo, monkeypatch):
     assert release_mod.run(repo) == 0
     assert seen, "the release flow runs git"
     assert all(args[0] != "gh" for args in seen), [args for args in seen if args[0] == "gh"]
+
+
+def test_finalize_annotation_carries_the_release_notes(repo, capsys):
+    """task tooling/108: the tag's annotation is the release notes DERIVED
+    from history — the same body `jear changelog --latest --notes` prints on
+    the tip once the tag exists. One derivation, two carriers; the stored
+    CHANGELOG.md section is never read back (it goes stale on a late merge
+    into the release branch)."""
+    _merge_branch(repo, "feature/p/1-first", "2026-11-02T10:00:00")
+    _release(repo, "v0.1.0")
+    body = gitwrap.out(["for-each-ref", "refs/tags/v0.1.0", "--format=%(contents)"], repo)
+    assert body.startswith("Release v0.1.0\n\n")
+    assert "## Added\n- p-1: first task" in body
+    assert "# Changelog" not in body and "## v0.1.0" not in body  # the notes form: no title lines
+    assert "off-taxonomy" not in body  # the release's own merge is bookkeeping
+    assert "the annotation carries 1 delivered task(s)" in capsys.readouterr().out
+    notes = changelog_mod.render(repo, *changelog_mod.latest_range(repo), notes=True)
+    assert body == f"Release v0.1.0\n\n{notes.rstrip()}"  # the page and the tag agree
 
 
 def test_finalize_requires_landed_artifacts(repo):

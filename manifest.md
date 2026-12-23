@@ -140,6 +140,8 @@ that lost its name is counted as the visible hole.
 | Forge PR merge ("Merge pull request #N from …/branch") | first-class: the PR form parses to the same branch key |
 | Same-branch re-merge | an artifact: first-arrival wins; re-merges are counted as returns in the report |
 | Retake (a new branch for a done task) | a new bar (`_fix`/`_chore` suffix) — rework is visible on the chart |
+| Trunk sync — the line merged INTO a branch ("Merge branch 'main' into feature/x"), hand-worded variants included | bookkeeping, silent: it hangs off the delivery lines and delivered nothing — judged by the parents, never by the subject (tooling/108) |
+| The release PR's own merge (`release/<tag>`) | bookkeeping, silent — the branch the release step cuts sells nothing (tooling/108) |
 | Octopus merge (2+ branches in one merge) | limited: attributed as a merge (doctor is silent), but no per-task bars and the changelog counts it as skipped — the visible hole. Prefer sequential merges |
 | Cherry-pick onto main | loud: a non-merge commit — doctor flags it unattributed (ledger or PR, not silence) |
 | Squash merge | attributed when the commit declares its task — a `Task:` trailer (`jear message`) makes it a changelog entry and doctor-silent (tooling/64); without a trailer it stays loud: the branch name dies and the task key is lost |
@@ -179,6 +181,8 @@ Every loud row lands in the ledger with a cause when accepted — the same
 | Auto-committed reports resurrect the post-merge writer — a committed live report lies between runs, and a CI commit-back breaks "nothing automatic writes main" | dashboards ride the forge (PR/MR comments), pages or job artifacts; the tree holds only the release-time frozen slice (tooling/14, reaffirmed 2026-11-20) |
 | Direct pushes to a protected branch are the industry's antipattern — "таких проектов просто нет"; five of five of our scars were direct-to-main sins | main accepts changes only through PRs/MRs; the release rides one too; the emergency bypass is explicit and every use is a ledger scar (tooling/54) |
 | A binary drawing source drifted from the vector truth | the canonical logo source is the hand-authored svg; the xcf stays untracked (rejected: tooling/45) |
+| The release notes were read from the stored CHANGELOG.md section — frozen at the release branch's cut, stale the moment main was merged into that branch later: v1.21.18 shipped a fix its own section never listed | the notes derive from history: `jear changelog --latest --notes` feeds the tag annotation and the release page alike; a stored changelog is a printout, never a source (tooling/108) |
+| The release's own merges — its pull request and the trunk syncs made inside its branch — were counted as off-taxonomy holes: every release ended with a false footer | a release's own merges are bookkeeping: neither an entry nor a hole (tooling/108) |
 
 ## GitFlow mode
 

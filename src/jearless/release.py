@@ -5,9 +5,14 @@ PREPARE (`jear release [--tag TAG]`): cut release/<tag>, commit the artifacts
 open the PR through the forge transport — gh on GitHub, the MR API on GitLab,
 a manual hint otherwise (task tooling/109). FINALIZE (`jear release
 --finalize <tag>`): after the PR merges, the annotated tag lands on the
-origin tip — the merge commit — and is pushed. Nothing automatic writes
-main, now without a single exception. The tag defaults to the flow version
-from env.yml.
+origin tip — the merge commit — and is pushed; its annotation carries the
+release notes derived from history (task tooling/108: `jear changelog
+--latest --notes` on this tip prints the same body — never the stored
+CHANGELOG.md section, which goes stale on a late merge into the release
+branch). The release page is CI's: the `notes` job of the publish workflow
+opens it from the same derivation when the tag lands. Nothing automatic
+writes main, now without a single exception. The tag defaults to the flow
+version from env.yml.
 """
 
 from pathlib import Path
@@ -36,13 +41,6 @@ def _flow_version(cwd: Path) -> str:
     if not isinstance(version, str) or not version:
         raise JearlessError("env.yml: no 'version' key")
     return version
-
-
-def _last_tag(cwd: Path) -> str | None:
-    try:
-        return gitwrap.out(["describe", "--tags", "--abbrev=0"], cwd)
-    except gitwrap.GitError:
-        return None  # no tags yet — the whole history is the range
 
 
 def _preconditions(cwd: Path, cfg: config.Config, remote: str) -> None:
@@ -109,8 +107,8 @@ def run(cwd: Path, tag: str | None = None, remote: str = "origin") -> int:
     _preconditions(cwd, cfg, remote)
     tag = tag or _flow_version(cwd)
     _tag_free(cwd, tag, remote)
-    branch = f"release/{tag}"
-    from_tag = _last_tag(cwd)
+    branch = f"{changelog.RELEASE_BRANCH_PREFIX}{tag}"
+    from_tag = changelog.last_tag(cwd)  # none yet: the whole history is the range
 
     gitwrap.run(["checkout", "-q", "-b", branch, f"{remote}/{cfg.trunk_ref}"], cwd)
     try:
@@ -144,7 +142,8 @@ def run(cwd: Path, tag: str | None = None, remote: str = "origin") -> int:
 
 
 def finalize(cwd: Path, tag: str, remote: str = "origin") -> int:
-    """FINALIZE: the tag lands on the origin tip — the merge commit."""
+    """FINALIZE: the tag lands on the origin tip — the merge commit — and its
+    annotation carries the release notes (task tooling/108)."""
     cfg = config.load(cwd)
     _preconditions(cwd, cfg, remote)
     _tag_free(cwd, tag, remote)
@@ -155,8 +154,23 @@ def finalize(cwd: Path, tag: str, remote: str = "origin") -> int:
             f"no report-{tag}.md on {remote}/{cfg.trunk_ref} — merge the release PR first ({exc})"
         ) from exc
     tip = gitwrap.out(["rev-parse", f"{remote}/{cfg.trunk_ref}"], cwd)
-    gitwrap.run(["tag", "-a", tag, "-m", f"Release {tag}", tip], cwd)
+    # The notes derive from history, the same body the release page gets.
+    # The previous tag is the newest one reachable BEFORE this tag exists —
+    # the prepare step's own range, so the file section and the annotation
+    # never disagree about where the release began. Derived before the tag is
+    # written: a failing derivation leaves no half-released tag behind.
+    notes = changelog.render(
+        cwd, from_tag=changelog.last_tag(cwd), to_tag=tip, notes=True
+    ).rstrip()
+    message = f"Release {tag}\n\n{notes}" if notes else f"Release {tag}"
+    # --cleanup=verbatim: git tag's default (strip) treats a `#` line as a
+    # comment — it ate the `## Added` heading of the notes body
+    gitwrap.run(["tag", "-a", "--cleanup=verbatim", tag, "-m", message, tip], cwd)
     gitwrap.run(["push", "-q", remote, tag], cwd)
-    print(f"finalized {tag}: tag on {tip[:7]} ({remote}/{cfg.trunk_ref})")
+    delivered = sum(1 for line in notes.splitlines() if line.startswith("- "))
+    print(
+        f"finalized {tag}: tag on {tip[:7]} ({remote}/{cfg.trunk_ref}) — "
+        f"the annotation carries {delivered} delivered task(s)"
+    )
     _checklist(cwd)
     return 0
