@@ -138,6 +138,7 @@ that lost its name is counted as the visible hole.
 | --- | --- |
 | `--no-ff` merge commit (single task branch) | first-class: the branch name is the task key — bars, changelog, cycle time |
 | Forge PR merge ("Merge pull request #N from …/branch") | first-class: the PR form parses to the same branch key |
+| Forgejo/Gitea PR merge (`Merge pull request '<title>' (#N) from …/branch`) and a forge's own merge-message template | first-class: the third built-in shape, and `[merge] extra_subject_patterns` names any other — each regex captures the branch as its first group (tooling/104) |
 | Same-branch re-merge | an artifact: first-arrival wins; re-merges are counted as returns in the report |
 | Retake (a new branch for a done task) | a new bar (`_fix`/`_chore` suffix) — rework is visible on the chart |
 | Trunk sync — the line merged INTO a branch ("Merge branch 'main' into feature/x"), hand-worded variants included | bookkeeping, silent: it hangs off the delivery lines and delivered nothing — judged by the parents, never by the subject (tooling/108) |
@@ -183,6 +184,8 @@ Every loud row lands in the ledger with a cause when accepted — the same
 | A binary drawing source drifted from the vector truth | the canonical logo source is the hand-authored svg; the xcf stays untracked (rejected: tooling/45) |
 | The release notes were read from the stored CHANGELOG.md section — frozen at the release branch's cut, stale the moment main was merged into that branch later: v1.21.18 shipped a fix its own section never listed | the notes derive from history: `jear changelog --latest --notes` feeds the tag annotation and the release page alike; a stored changelog is a printout, never a source (tooling/108) |
 | The release's own merges — its pull request and the trunk syncs made inside its branch — were counted as off-taxonomy holes: every release ended with a false footer | a release's own merges are bookkeeping: neither an entry nor a hole (tooling/108) |
+| A task delivered by a Forgejo/Gitea pull request stayed in progress — their "Create a merge commit" subject is a third shape the merge walk never parsed, and an instance's custom merge-message template could not be named at all (issue #120) | the Forgejo/Gitea shape is built in; `[merge] extra_subject_patterns` names a forge's own templates — each regex captures the branch as its first group and is validated at load (tooling/104) |
+| The release step kept a private pull-request transport (`gh` handed to gitwrap, which prepends `git`) and the registry rides passed `origin/<trunk>` as the pull request's base — no PR or MR ever opened on any forge while the tests replaced the transport wholesale | one forge transport for every PR and MR, based on the trunk's branch name; the manual hint stays the door when no forge answers; the tests go through the real seam (tooling/109) |
 
 ## GitFlow mode
 

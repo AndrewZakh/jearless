@@ -1,4 +1,11 @@
 # Changelog
+## v1.22.19 (2026-12-23)
+### Added
+- tooling-108: release notes from git history — jear changelog --latest prints what shipped between the last two tags (the delivered tasks, derived from the merges and the registry at the tag); finalize carries the same text in the annotated tag and the CI job opens the release page from it on the tag push (the GitHub job here, a GitLab recipe in the cookbook); release-branch and trunk-sync merges stop counting as off-taxonomy holes — they are bookkeeping; the stored CHANGELOG.md section is only a printout and goes stale on a late merge into the release branch (v1.21.18 missed tooling-105's structural strip)
+### Fixed
+- tooling-104: state: a task delivered by a Forgejo/Gitea pull request stays in progress — branch_from_merge_subject knows two subject shapes (local merge, GitHub PR) and Forgejo's 'Create a merge commit' (title in quotes, then the reference, then the head) is a third it never parsed (issue #120); the forge shape becomes a built-in third, and [merge] extra_subject_patterns opens the door to custom merge-message templates — every caller already funnels through the one function
+- tooling-109: jear never opens its PR or MR on any forge, on both call sites: release — _open_pr hands gh to gitwrap, which prepends git (it runs `git gh pr create …`), git fails and every prepare prints 'open the PR by hand'; registry rides — since tooling/97 the PR base is origin/main, a remote ref, which GitHub refuses ('Base ref must be a branch'). The tests replace _open_pr wholesale and never see it. Fix: both go through forge.open_pr with the trunk's branch name; the manual hint stays the fallback
+
 ## v1.21.18 (2026-12-22)
 ### Added
 - tooling-105: board labels quoted
