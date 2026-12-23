@@ -304,6 +304,6 @@ def test_notes_form_has_no_title_lines_and_footers_as_notes(history, capsys):
     # each footer is a paragraph of its own — never glued to the entry above
     # nor to the footer before it (the v1.22.19 page carried its link glued)
     assert out.endswith(
-        "\n\n> _1 off-taxonomy merge(s) skipped — the visible hole (README)_\n"
+        "\n\n> _1 off-taxonomy merge(s) skipped — the visible hole (README)_"
         "\n\n> _1 re-merge(s) collapsed — a task ships in the version of its first merge_\n"
     )
